@@ -8033,7 +8033,7 @@ country_event = {
 
 country_event = {
 	id = 99951
-	title = "EVTNAME99951" #Great Power - Beiyang Fleet Construction
+	title = "EVTNAME99951"
 	desc = "EVTDESC99951"
 	picture = "beiyang_fleet_construction"
 
@@ -8041,23 +8041,72 @@ country_event = {
 
 	option = {
 		name = "EVTOPTA99951"
-		QNG = { country_event = { id = 99952 days = 5 } }
-		treasury = 50000
-		set_country_flag = building_beiyang_fleet
+		random_owned = {
+			limit = {
+				is_capital = yes
+				owner = {
+					NOT = { has_global_flag = project_alice }
+					has_country_flag = beiyang_contract_supplier
+					FROM = { tag = QNG exists = yes has_country_flag = beiyang_contract_requested }
+				}
+			}
+			owner = {
+				QNG = { clr_country_flag = beiyang_contract_requested }
+				random_owned = {
+					limit = {
+						is_capital = yes
+						owner = {
+							exists = yes
+							is_greater_power = yes
+							OR = { tag = ENG tag = GER tag = GCF }
+							blue_and_brown_water_schools = 1
+							NOT = { war_with = QNG }
+						}
+					}
+					owner = {
+						QNG = {
+							set_country_flag = beiyang_contract_accepted
+							country_event = { id = 99952 days = 5 }
+						}
+					}
+				}
+				random_owned = {
+					limit = {
+						is_capital = yes
+						owner = { QNG = { NOT = { has_country_flag = beiyang_contract_accepted } } }
+					}
+					owner = { clr_country_flag = beiyang_contract_supplier }
+				}
+			}
+		}
 		ai_chance = { factor = 100 }
 	}
 
 	option = {
 		name = "EVTOPTB99951"
-		prestige = -10
-		relation = { who = QNG value = -100 }
+		random_owned = {
+			limit = {
+				is_capital = yes
+				owner = {
+					NOT = { has_global_flag = project_alice }
+					has_country_flag = beiyang_contract_supplier
+					FROM = { tag = QNG exists = yes has_country_flag = beiyang_contract_requested }
+				}
+			}
+			owner = {
+				QNG = { clr_country_flag = beiyang_contract_requested }
+				clr_country_flag = beiyang_contract_supplier
+				prestige = -10
+				relation = { who = QNG value = -100 }
+			}
+		}
 		ai_chance = { factor = 0 }
 	}
 }
 
 country_event = {
 	id = 99952
-	title = "EVTNAME99952" #Beiyang Fleet - Great Power Agrees
+	title = "EVTNAME99952"
 	desc = "EVTDESC99952"
 	picture = "beiyang_fleet_construction"
 
@@ -8065,22 +8114,83 @@ country_event = {
 
 	option = {
 		name = "EVTOPTA99952"
-		treasury = -80000
-		country_event = { id = 99953 days = 730 }
+		random_owned = {
+			limit = {
+				is_capital = yes
+				owner = {
+					NOT = { has_global_flag = project_alice }
+					tag = QNG
+					exists = yes
+					has_country_flag = beiyang_contract_accepted
+					FROM = { has_country_flag = beiyang_contract_supplier }
+				}
+			}
+			owner = {
+				clr_country_flag = beiyang_contract_accepted
+				random_owned = {
+					limit = {
+						is_capital = yes
+						owner = {
+							money = 80000
+							FROM = {
+								exists = yes
+								is_greater_power = yes
+								OR = { tag = ENG tag = GER tag = GCF }
+								blue_and_brown_water_schools = 1
+								NOT = { war_with = QNG }
+							}
+						}
+					}
+					owner = {
+						treasury = -80000
+						FROM = {
+							treasury = 50000
+							set_country_flag = building_beiyang_fleet
+						}
+						set_country_flag = beiyang_contract_paid
+						add_country_modifier = { name = beiyang_fleet_under_construction duration = 730 }
+					}
+				}
+				FROM = { clr_country_flag = beiyang_contract_supplier }
+			}
+		}
 	}
 }
 
 country_event = {
 	id = 99953
-	title = "EVTNAME99953" #Beiyang Fleet Ships Received
+	title = "EVTNAME99953"
 	desc = "EVTDESC99953"
 	picture = "beiyang_fleet_construction"
 
-	is_triggered_only = yes
+	# A paid fleet waits for a controlled port without scheduling retries.
+	trigger = {
+		NOT = { has_global_flag = project_alice }
+		tag = QNG
+		exists = yes
+		has_country_flag = beiyang_contract_paid
+		NOT = { has_country_modifier = beiyang_fleet_under_construction }
+		any_owned_province = { port = yes controlled_by = THIS }
+	}
+	mean_time_to_happen = { days = 1 }
 
-	option = {
-		name = "EVTOPTA99953"
-		1569 = {
+	immediate = {
+		random_owned = {
+			limit = {
+				port = yes
+				controlled_by = THIS
+				owner = {
+					NOT = { has_global_flag = project_alice }
+					tag = QNG
+					exists = yes
+					has_country_flag = beiyang_contract_paid
+					NOT = { has_country_modifier = beiyang_fleet_under_construction }
+				}
+				OR = {
+					province_id = 1569
+					owner = { NOT = { any_owned_province = { province_id = 1569 port = yes controlled_by = THIS } } }
+				}
+			}
 			sub_unit = { type = ironclad value = current }
 			sub_unit = { type = ironclad value = current }
 			sub_unit = { type = ironclad value = current }
@@ -8088,8 +8198,11 @@ country_event = {
 			sub_unit = { type = ironclad value = current }
 			sub_unit = { type = ironclad value = current }
 			sub_unit = { type = ironclad value = current }
+			owner = { clr_country_flag = beiyang_contract_paid }
 		}
 	}
+
+	option = { name = "EVTOPTA99953" }
 }
 
 #Opium Habit Stamped Out
