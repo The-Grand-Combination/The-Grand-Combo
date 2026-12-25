@@ -5719,19 +5719,32 @@
 
 	country_event = {
 		id = 8500
-		title = "Conquest of the amazon test"
-		desc = ""
+		title = "EVTNAME97087"
+		desc = "EVTDESC97087"
 		picture = "conquest_of_the_amazon"
 
-		is_triggered_only = yes
-
-		trigger = { 
-			any_owned_province = { 
-				region = THE_AMAZON_FOREST 
-				has_empty_adjacent_province = yes 
-			} 
+		trigger = {
+			has_country_flag = conquest_of_the_amazon
+			OR = {
+				AND = {
+					capital_scope = { continent = south_america }
+					any_owned_province = { region = THE_AMAZON_FOREST has_empty_adjacent_province = yes }
+				}
+				# Guyanas
+				AND = { 2245 = { empty = yes } OR = { owns = 2240 owns = 2241 owns = 2246 owns = 3414 } }
+				AND = { 2246 = { empty = yes } OR = { owns = 2241 owns = 2245 owns = 2415 } }
+				AND = { 2415 = { empty = yes } OR = { owns = 2241 owns = 2246 } }
+				AND = { 3414 = { empty = yes } OR = { owns = 2239 owns = 2240 owns = 2245 owns = 3413 } }
+			}
+			NOT = {
+				AND = {
+					tag = PBC
+					is_our_vassal = SPU
+					is_our_vassal = PEU
+				}
+			}
 		}
-		
+
 		mean_time_to_happen = { 
 			
 			days = 1
@@ -5783,53 +5796,145 @@
 		}
 
 		option = {
-			name = "EVTOPTA8403"
+			name = "EVTOPTA97087"
 
+			amazon_colonization_tooltip = { }
+
+			set_country_flag = hidden_tooltip
 			random_owned = {
-				limit = { 
-					owner = { tag = VNZ } 
-					owner = { NOT = { has_country_flag = amazon_conquered } }
-					3413 = { empty = yes }
+				limit = { owner = { has_country_flag = hidden_tooltip } }
+				owner = {
+					clr_country_flag = amazon_conquered
+					clr_country_flag = amazon_reduced_chance
+					random = {
+						chance = 50
+						set_country_flag = amazon_reduced_chance
+					}
+					random = {
+						chance = 50
+						any_owned = {
+							limit = {
+								region = THE_AMAZON_FOREST
+								has_empty_adjacent_province = yes
+								owner = {
+									tag = BRZ
+									NOT = { has_country_flag = amazon_conquered }
+								}
+							}
+							random_empty_neighbor_province = {
+								limit = {
+									province_id = 2415
+									THIS = { NOT = { has_country_flag = amazon_conquered } }
+								}
+								secede_province = THIS
+								any_pop = { limit = { is_primary_culture = no } literacy = -0.99 }
+								owner = { set_country_flag = amazon_conquered }
+							}
+						}
+					}
+					any_owned = {
+						limit = {
+							region = THE_AMAZON_FOREST
+							has_empty_adjacent_province = yes
+							owner = {
+								NOT = { has_country_flag = amazon_conquered }
+								capital_scope = { continent = south_america }
+							}
+						}
+						random_empty_neighbor_province = {
+							limit = {
+								region = THE_AMAZON_FOREST
+								is_core = THIS
+								THIS = { NOT = { has_country_flag = amazon_conquered } }
+								NOT = { AND = { province_id = 2291 THIS = { tag = BRZ has_country_flag = amazon_reduced_chance } } }
+								NOT = { AND = { province_id = 2401 THIS = { tag = VNZ has_country_flag = amazon_reduced_chance } } }
+							}
+							secede_province = THIS
+							any_pop = { limit = { is_primary_culture = no } literacy = -0.99 }
+							owner = { set_country_flag = amazon_conquered }
+						}
+					}
+					random_owned = {
+						limit = {
+							region = THE_AMAZON_FOREST
+							has_empty_adjacent_province = yes
+							owner = {
+								NOT = { has_country_flag = amazon_conquered }
+								capital_scope = { continent = south_america }
+							}
+						}
+						random_empty_neighbor_province = {
+							limit = {
+								region = THE_AMAZON_FOREST
+								THIS = { NOT = { has_country_flag = amazon_conquered } }
+								NOT = { AND = { province_id = 2291 THIS = { tag = BRZ has_country_flag = amazon_reduced_chance } } }
+								NOT = { AND = { province_id = 2401 THIS = { tag = VNZ has_country_flag = amazon_reduced_chance } } }
+							}
+							secede_province = THIS
+							any_pop = { limit = { is_primary_culture = no } literacy = -0.99 }
+							add_core = THIS
+							owner = { set_country_flag = amazon_conquered }
+						}
+					}
+					any_owned = {
+						limit = {
+							region = THE_AMAZON_FOREST
+							has_empty_adjacent_province = yes
+							owner = {
+								NOT = { has_country_flag = amazon_conquered }
+								capital_scope = { continent = south_america }
+							}
+						}
+						random_empty_neighbor_province = {
+							limit = {
+								region = THE_AMAZON_FOREST
+								THIS = { NOT = { has_country_flag = amazon_conquered } }
+								NOT = { AND = { province_id = 2291 THIS = { tag = BRZ has_country_flag = amazon_reduced_chance } } }
+								NOT = { AND = { province_id = 2401 THIS = { tag = VNZ has_country_flag = amazon_reduced_chance } } }
+							}
+							secede_province = THIS
+							any_pop = { limit = { is_primary_culture = no } literacy = -0.99 }
+							add_core = THIS
+							owner = { set_country_flag = amazon_conquered }
+						}
+					}
+					any_owned = {
+						limit = {
+							region = THE_AMAZON_FOREST
+							has_empty_adjacent_province = yes
+							owner = {
+								NOT = { has_country_flag = amazon_conquered }
+								NOT = { capital_scope = { continent = south_america } }
+							}
+						}
+						random_empty_neighbor_province = {
+							limit = {
+								OR = { province_id = 2245 province_id = 2246 province_id = 2415 province_id = 3414 }
+								THIS = { NOT = { has_country_flag = amazon_conquered } }
+							}
+							secede_province = THIS
+							any_pop = { limit = { is_primary_culture = no } literacy = -0.99 }
+							owner = { set_country_flag = amazon_conquered }
+						}
+					}
+					random_owned = {
+						limit = { owner = { has_country_flag = amazon_conquered } }
+						owner = { prestige = 2 }
+					}
+					random_owned = {
+						limit = {
+							owner = {
+								NOT = { has_country_flag = amazon_conquered }
+								NOT = { AND = { has_country_flag = amazon_reduced_chance OR = { tag = BRZ tag = VNZ } } }
+							}
+						}
+						owner = { clr_country_flag = conquest_of_the_amazon }
+					}
+					clr_country_flag = amazon_reduced_chance
+					clr_country_flag = amazon_conquered
 				}
-				3413 = { secede_province = THIS }
-				owner = { set_country_flag = amazon_conquered }
 			}
-
-			random_owned = {
-				limit = { 
-					owner = { tag = VNZ } 
-					owner = { NOT = { has_country_flag = amazon_conquered } }
-					1979 = { empty = yes }
-				}
-				1979 = { secede_province = THIS }
-				owner = { set_country_flag = amazon_conquered }
-			}
-
-			random_owned = {
-				limit = { 
-					owner = { OR = { tag = BRZ tag = GPR } }
-					owner = { NOT = { has_country_flag = amazon_conquered } }
-					2401 = { empty = yes }
-				}
-				2401 = { secede_province = THIS }
-				owner = { set_country_flag = amazon_conquered }	
-			}
-
-			random_owned = { 
-				limit = { 
-					has_empty_adjacent_province = yes 
-					region = THE_AMAZON_FOREST 
-					owner = { NOT = { has_country_flag = amazon_conquered } }
-				}
-
-				random_empty_neighbor_province = { 
-					limit = { region = THE_AMAZON_FOREST }
-					secede_province = THIS 
-					add_province_modifier = { name = small_immigration_boom_province duration = 30 } 
-				}
-			}
-
-			clr_country_flag = amazon_conquered
+			clr_country_flag = hidden_tooltip
 		}
 	}
 
@@ -5857,6 +5962,8 @@
 		title = "EVTNAME97087"
 		desc = "EVTDESC97087"
 		picture = "conquest_of_the_amazon"
+
+		is_triggered_only = yes
 
 		trigger = {
 			has_country_flag = conquest_of_the_amazon
