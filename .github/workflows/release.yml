@@ -1,0 +1,105 @@
+name: release
+
+# A pushed version tag (v3.2.0) publishes the release: this repository plus the latest Community Patches release
+# (The-Grand-Loader: dinput8.dll, Performance Patch, Script Extender) in one zip. The same can be started by hand
+# (Actions > release > Run workflow), also with an older or a pre-release version of the patches.
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "TGC version, e.g. v3.2.0 (v3.2.0b makes a pre-release)"
+        required: true
+        type: string
+      patches:
+        description: "Community Patches version, e.g. 3.2.0 (empty: the latest, pre-releases not counted)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency: release
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    env:
+      # Through the environment, never pasted into a script.
+      VERSION: ${{ inputs.version || github.ref_name }}
+      PATCHES: ${{ inputs.patches }}
+      PATCHES_REPO: The-Grand-Combination/The-Grand-Loader
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the version
+        run: |
+          if ! [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+[0-9A-Za-z.-]*$ ]]; then
+            echo "::error::Version not understood: use e.g. v3.2.0 or v3.2.0b."
+            exit 1
+          fi
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            exit 0  # the tag is what started this
+          fi
+          if [ -n "$(git ls-remote --tags origin "refs/tags/$VERSION")" ]; then
+            echo "::error::Tag $VERSION already exists."
+            exit 1
+          fi
+          if gh release view "$VERSION" >/dev/null 2>&1; then
+            echo "::error::Release $VERSION already exists (maybe as a draft)."
+            exit 1
+          fi
+
+      - name: Download the Community Patches
+        run: |
+          if [ -z "$PATCHES" ]; then
+            PATCHES=$(gh release view --repo "$PATCHES_REPO" --json tagName --jq .tagName)
+            echo "PATCHES=$PATCHES" >> "$GITHUB_ENV"
+          fi
+          echo "Community Patches $PATCHES"
+          # The all-in-one zip; the digit keeps the-grand-loader-sdk-*.zip out.
+          gh release download "$PATCHES" --repo "$PATCHES_REPO" --pattern "the-grand-loader-[0-9]*.zip" --dir "$RUNNER_TEMP/dl"
+          unzip -q "$RUNNER_TEMP"/dl/*.zip -d "$RUNNER_TEMP/patches"
+
+      - name: Build the zip
+        run: |
+          name="TGC ${VERSION#v}"
+          root="$RUNNER_TEMP/stage/$name"
+          mkdir -p "$root/mod"
+          # Everything in the repository but its own files, with Windows line ends as in a checkout on Windows.
+          git -c core.autocrlf=true archive HEAD -- . \
+            ':(exclude).github' ':(exclude).vscode' ':(exclude).gitignore' ':(exclude).gitattributes' ':(exclude)README.md' \
+            | tar -x -C "$root/mod"
+          # Not the se_* submods: TGC has its own Direct Immigration and turns the treaty system on by itself.
+          cp "$RUNNER_TEMP/patches/dinput8.dll" "$root/"
+          cp -r "$RUNNER_TEMP"/patches/mod/{performance_patch,script_extender}{,.mod} "$root/mod/"
+          for f in dinput8.dll mod/TGC.mod mod/TGC/map/default.map \
+                   mod/performance_patch/performance_patch.{dll,ini} mod/script_extender/script_extender.{dll,ini}; do
+            if [ ! -s "$root/$f" ]; then
+              echo "::error::$f is missing from the package."
+              exit 1
+            fi
+          done
+          cd "$RUNNER_TEMP/stage"
+          zip -q -r "$RUNNER_TEMP/TGC.${VERSION#v}.zip" "$name"
+          ls -l "$RUNNER_TEMP"/TGC.*.zip
+
+      - name: Publish the release
+        run: |
+          zip="$RUNNER_TEMP/TGC.${VERSION#v}.zip"
+          # Release written by hand on GitHub together with its tag, or a second run: only add the zip.
+          if gh release view "$VERSION" >/dev/null 2>&1; then
+            gh release upload "$VERSION" "$zip" --clobber
+            exit 0
+          fi
+          flags=(--title "TGC $VERSION" --target "$GITHUB_SHA" --generate-notes)
+          flags+=(--notes "Includes [Community Patches $PATCHES](https://github.com/$PATCHES_REPO/releases/tag/$PATCHES).")
+          if [[ "${VERSION#v}" =~ [A-Za-z-] ]]; then
+            flags+=(--prerelease)
+          fi
+          gh release create "$VERSION" "$zip" "${flags[@]}"
