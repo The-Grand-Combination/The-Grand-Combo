@@ -26,403 +26,6 @@
 #		}
 #	}
 #}
-## Slave Trade ##
-
-	#Description: The Slave Trade - buy slaves?
-	country_event = {
-		id = 184000
-		title = "EVTNAME184000"
-		desc = "EVTDESC184000"
-		picture = "slaves_traded"
-
-		trigger = {
-			OR = {
-				has_country_flag = slave_trade_leader
-				has_country_flag = slave_trader
-			}
-			NOT = { has_country_modifier = slave_trade_cooldown_country }
-			money = 21000
-		}
-
-		mean_time_to_happen = {
-			days = 7
-		}
-
-		# Buy more slaves
-		option = {
-			name = "EVTOPTA184000"
-
-			any_pop = {
-				limit = { type = slaves }
-				reduce_pop = 1.04
-			}
-			money = -10000
-			add_country_modifier = { name = slave_trade_cooldown_country duration = 1825 } # 5 Years
-
-			ai_chance = {
-				factor = 70
-				modifier = {
-					factor = 0
-					NOT = { money = 200000 }
-				}
-			}
-		}
-
-		# Don't buy any more slaves
-		option = {
-			name = "EVTOPTB184000"
-
-			add_country_modifier = { name = slave_trade_cooldown_country duration = 365 }
-
-			ai_chance = { factor = 30 }
-		}
-	}
-
-	#Description: Slave Trade Ended - if there is no leader of the slave trade
-	country_event = {
-		id = 185000
-		title = "EVTNAME185000"
-		desc = "EVTDESC185000"
-		picture = "slaves_freed"
-
-		trigger = {
-			has_country_flag = slave_trader
-			OR = {
-				NOT = { has_global_flag = slave_trade_reinstated }
-				has_country_flag = slave_trade_ended
-			}
-			slavery = yes_slavery
-		}
-
-		option = {
-			name = "EVTOPTA185000"
-
-			clr_country_flag = slave_trader
-			clr_country_flag = the_slavery_debate
-			clr_global_flag = slave_trade_reinstated
-
-			prestige = -6
-			any_pop = {
-				militancy = -3
-				consciousness = 3
-			}
-			remove_country_modifier = the_slavery_debate_modifier
-			remove_country_modifier = atlantic_slave_trade
-			add_country_modifier = {
-				name = national_confusion
-				duration = 2860
-			}
-		}
-	}
-
-	#Description: If the Slave Trade leader abolishes slavery, the Slave Trade will be dismantled
-	country_event = {
-		id = 186500
-		title = "EVTNAME186500"
-		desc = "EVTDESC186500"
-		picture = "slaves_freed"
-
-		trigger = {
-			slavery = no_slavery
-			has_country_flag = slave_trade_leader
-			has_country_modifier = atlantic_slave_trade
-		}
-
-		mean_time_to_happen = {
-			months = 1
-		}
-
-		option = {
-			name = "EVTOPTA186500"
-
-			clr_country_flag = slave_trade_leader
-			clr_country_flag = the_slavery_debate
-			clr_country_flag = slave_trade_reinstated
-			clr_country_flag = slavery_still_stands
-
-			prestige = 20
-			badboy = -4
-			any_pop = {
-				militancy = -2
-				consciousness = -1.5
-			}
-			remove_country_modifier = mass_labour
-			remove_country_modifier = atlantic_slave_trade
-			remove_country_modifier = the_slavery_debate_modifier
-		}
-	}
-
-	#Description: If a Slave Trader abolishes slavery, clear all modifiers
-	country_event = {
-		id = 186501
-		title = "EVTNAME186501"
-		desc = "EVTDESC186501"
-		picture = "slaves_freed"
-
-		trigger = {
-			slavery = no_slavery
-			has_country_flag = slave_trader
-			has_country_modifier = atlantic_slave_trade
-		}
-
-		mean_time_to_happen = {
-			months = 1
-		}
-
-		option = {
-			name = "EVTOPTA186501"
-
-			clr_country_flag = slave_trader
-			clr_country_flag = the_slavery_debate
-			clr_country_flag = slave_trade_reinstated
-
-			prestige = 8
-			badboy = -1
-			any_pop = {
-				militancy = -2
-				consciousness = -1.5
-			}
-			remove_country_modifier = mass_labour
-			remove_country_modifier = atlantic_slave_trade
-			remove_country_modifier = the_slavery_debate_modifier
-		}
-	}
-
-## Enslaving the Serfs - triggered by enslave_the_serfs decision ##
-
-	#Description: Enslaving the Serfs - country only, colonial only or both?
-	country_event = {
-		id = 443035
-		title = "EVTNAME443035"
-		desc = "EVTDESC443035"
-		picture = "convict_labor"
-
-		is_triggered_only = yes
-
-		# Country Only
-		option = {
-			name = "EVTOPTA443035"
-			country_event = 443036
-		}
-
-		# Colonial Only
-		option = {
-			name = "EVTOPTB443035"
-			country_event = 443037
-		}
-
-		# Both
-		option = {
-			name = "EVTOPTC443035"
-			country_event = 443038
-		}
-	}
-
-	#Description: Country Only - everyone or just minorities?
-	country_event = {
-		id = 443036
-		title = "EVTNAME443036"
-		desc = "EVTDESC443036"
-		picture = "convict_labor"
-
-		is_triggered_only = yes
-
-		# Everyone
-		option = {
-			name = "EVTOPTA443036"
-
-			political_reform = peonage
-			any_owned = {
-				limit = {
-					is_colonial = no
-					is_overseas = no
-					has_pop_type = serfs
-				}
-				serfs = {
-					militancy = 9
-					consciousness = 9
-					pop_type = slaves
-				}
-				state_scope = { is_slave = yes }
-			}
-		}
-
-		# Minorities only
-		option = {
-			name = "EVTOPTB443036"
-
-			political_reform = peonage
-			## Minority serfs become slaves ##
-				any_owned = {
-					limit = {
-						is_colonial = no
-						is_overseas = no
-						has_pop_type = serfs
-					}
-					any_pop = {
-						limit = {
-							type = serfs
-							is_primary_culture = no
-							is_accepted_culture = no
-						}
-						militancy = 9
-						consciousness = 9
-						pop_type = slaves
-					}
-					state_scope = { is_slave = yes }
-				}
-			## Other serfs are freed ##
-				any_owned = {
-					limit = {
-						has_pop_type = labourers
-						has_pop_type = serfs
-					}
-					serfs = { pop_type = labourers }
-				}
-				any_owned = {
-					limit = {
-						has_pop_type = farmers
-						has_pop_type = serfs
-					}
-					serfs = { pop_type = farmers }
-				}
-		}
-	}
-
-	#Description: Colonial Only - everyone or just minorities?
-	country_event = {
-		id = 443037
-		title = "EVTNAME443037"
-		desc = "EVTDESC443037"
-		picture = "convict_labor"
-
-		is_triggered_only = yes
-
-		# Everyone
-		option = {
-			name = "EVTOPTA443036"
-
-			political_reform = peonage
-			any_owned = {
-				limit = {
-					is_colonial = yes
-					is_overseas = yes
-					has_pop_type = serfs
-				}
-				serfs = {
-					militancy = 9
-					consciousness = 9
-					pop_type = slaves
-				}
-				state_scope = { is_slave = yes }
-			}
-		}
-
-		# Minorities only
-		option = {
-			name = "EVTOPTB443036"
-
-			political_reform = peonage
-			## Minority serfs become slaves ##
-				any_owned = {
-					limit = {
-						is_colonial = yes
-						is_overseas = yes
-						has_pop_type = serfs
-					}
-					any_pop = {
-						limit = {
-							type = serfs
-							is_primary_culture = no
-							is_accepted_culture = no
-						}
-						militancy = 9
-						consciousness = 9
-						pop_type = slaves
-					}
-					state_scope = { is_slave = yes }
-				}
-			## Other serfs are freed ##
-				any_owned = {
-					limit = {
-						has_pop_type = labourers
-						has_pop_type = serfs
-					}
-					serfs = { pop_type = labourers }
-				}
-				any_owned = {
-					limit = {
-						has_pop_type = farmers
-						has_pop_type = serfs
-					}
-					serfs = { pop_type = farmers }
-				}
-		}
-	}
-
-	#Description: Everywhere - everyone or just minorities?
-	country_event = {
-		id = 443038
-		title = "EVTNAME443038"
-		desc = "EVTDESC443038"
-		picture = "convict_labor"
-
-		is_triggered_only = yes
-
-		# Everyone
-		option = {
-			name = "EVTOPTA443036"
-
-			political_reform = peonage
-			any_owned = {
-				limit = { has_pop_type = serfs }
-				serfs = {
-					militancy = 9
-					consciousness = 9
-					pop_type = slaves
-				}
-				state_scope = { is_slave = yes }
-			}
-		}
-
-		# Minorities only
-		option = {
-			name = "EVTOPTB443036"
-
-			political_reform = peonage
-			## Minority serfs become slaves ##
-				any_owned = {
-					limit = { has_pop_type = serfs }
-					any_pop = {
-						limit = {
-							type = serfs
-							is_primary_culture = no
-							is_accepted_culture = no
-						}
-						militancy = 9
-						consciousness = 9
-						pop_type = slaves
-					}
-					state_scope = { is_slave = yes }
-				}
-			## Other serfs are freed ##
-				any_owned = {
-					limit = {
-						has_pop_type = labourers
-						has_pop_type = serfs
-					}
-					serfs = { pop_type = labourers }
-				}
-				any_owned = {
-					limit = {
-						has_pop_type = farmers
-						has_pop_type = serfs
-					}
-					serfs = { pop_type = farmers }
-				}
-		}
-	}
-
 ## Mass Labour ##
 
 	#Description: The Obsolescence of slavery - keep slavery or industrialize?
@@ -472,7 +75,6 @@
 			}
 			clr_country_flag = the_slavery_debate
 			remove_country_modifier = the_slavery_debate_modifier
-			set_country_flag = slavery_ended_event
 			nationalvalue = nv_liberty
 			add_country_modifier = {
 				name = national_confusion
@@ -526,11 +128,7 @@
 
 		trigger = {
 			slavery = no_slavery
-			OR = {
-				has_country_modifier = mass_labour
-				has_country_modifier = atlantic_slave_trade
-			}
-			NOT = { has_country_flag = slave_trade_leader }
+			has_country_modifier = mass_labour
 		}
 
 		mean_time_to_happen = {
@@ -540,7 +138,6 @@
 		option = {
 			name = "EVTOPTA186000"
 
-			clr_country_flag = slave_trader
 			clr_country_flag = slavery_still_stands
 			clr_country_flag = the_slavery_debate
 
@@ -552,7 +149,6 @@
 				consciousness = -2
 			}
 			remove_country_modifier = mass_labour
-			remove_country_modifier = atlantic_slave_trade
 			remove_country_modifier = the_slavery_debate_modifier
 		}
 	}
@@ -587,12 +183,9 @@
 		option = {
 			name = "EVTOPTA187800"
 
-			clr_country_flag = slave_trade_leader
-			clr_country_flag = slave_trader
 
 			political_reform = no_slavery
 			remove_country_modifier = the_slavery_debate_modifier
-			remove_country_modifier = atlantic_slave_trade
 			nationalvalue = nv_liberty
 			add_country_modifier = {
 				name = national_confusion
@@ -1162,7 +755,6 @@
 		trigger = {
 			slavery = no_slavery
 			OR = {
-				has_country_modifier = mulatto_modifier
 				any_owned_province = {
 					OR = {
 						has_province_modifier = quilombo_presence
@@ -1187,7 +779,6 @@
 			prestige = 2
 			badboy = -1
 			# slaves_factory = { pop_type = craftsmen }
-			remove_country_modifier = mulatto_modifier
 			remove_country_modifier = the_slavery_debate_modifier
 			any_owned = {
 				remove_province_modifier = quilombo_presence

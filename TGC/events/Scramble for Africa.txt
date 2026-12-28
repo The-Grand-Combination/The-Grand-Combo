@@ -1091,6 +1091,13 @@ country_event = {
 		name = "EVTOPTA955178"
 
 		prestige = -10
+		SUD = { civilized = no }
+		# secede_province needs THIS to be the owner or the recipient
+		any_owned = {
+			limit = { OR = { is_core = SUD is_core = ETH } }
+			secede_province = SUD
+		}
+		FROM = { inherit = SUD }
 		FROM = { country_event = 955179 }
 
 		ai_chance = { factor = 0.95 }
@@ -1100,6 +1107,10 @@ country_event = {
 		name = "EVTOPTB955178"
 
 		prestige = 10
+		any_owned = {
+			limit = { OR = { is_core = SUD is_core = ETH } }
+			secede_province = SUD
+		}
 		FROM = { country_event = 955180 }
 
 		ai_chance = {
@@ -1126,7 +1137,6 @@ country_event = {
 
 		prestige = 10
 		SUD = {
-			civilized = no
 			all_core = {
 				remove_core = EGY
 				remove_core = TUR
@@ -1164,19 +1174,7 @@ country_event = {
 			owner = { treasury = -50000 }
 		}
 
-		FROM = {
-			any_owned = {
-				limit = {
-					OR = {
-						is_core = SUD
-						is_core = ETH
-					}
-				}
-				secede_province = SUD
-			}
-			money = 50000
-		}
-		inherit = SUD
+		FROM = { money = 50000 }
 		relation = { who = EGY value = 100 }
 	}
 }
@@ -1195,12 +1193,6 @@ country_event = {
 
 		relation = { who = FROM value = -400 }
 		diplomatic_influence = { who = FROM value = -400 }
-		FROM = {
-			any_owned = {
-				limit = { OR = { is_core = SUD  is_core = ETH } }
-				secede_province = SUD
-			}
-		}
 		SUD = {
 			civilized = no
 			government = theocracy
@@ -1895,46 +1887,52 @@ country_event = {
 
 			set_country_flag = zaire_master
 			set_global_flag = zaire_organized
+			set_country_flag = congo_conference_winner
+			BEL_1977 = { limit = { NOT = { province_id = 2000 } } add_core = CNG }
+			BEL_1984 = { add_core = CNG }
+			BEL_1987 = { add_core = CNG }
+			BEL_1990 = { add_core = CNG }
+			BEL_1992 = { add_core = CNG }
+			BEL_1996 = { add_core = CNG }
+
+			# Unclaimed land
 			BEL_1977 = {
-				limit = {
-					NOT = {
-						# Audax Validator "." Ignore_NEXT
-						province_id = 2000
-					}
-				}
-				add_core = CNG secede_province = THIS
-			}
-			BEL_1977 = {
-				limit = { empty = yes }
+				limit = { empty = yes NOT = { province_id = 2000 } }
+				secede_province = THIS
 				any_pop = { literacy = -0.99 }
 			}
-			BEL_1984 = { add_core = CNG secede_province = THIS any_pop = { literacy = -0.99 } }
-			BEL_1987 = { add_core = CNG secede_province = THIS any_pop = { literacy = -0.99 } }
-			BEL_1990 = { add_core = CNG secede_province = THIS any_pop = { literacy = -0.99 } }
-			BEL_1992 = { add_core = CNG secede_province = THIS any_pop = { literacy = -0.99 } }
-			BEL_1996 = { add_core = CNG secede_province = THIS any_pop = { literacy = -0.99 } }
-			# TODO get empty provinces and start war on uncivs in the area
+			BEL_1984 = { limit = { empty = yes } secede_province = THIS any_pop = { literacy = -0.99 } }
+			BEL_1987 = { limit = { empty = yes } secede_province = THIS any_pop = { literacy = -0.99 } }
+			BEL_1990 = { limit = { empty = yes } secede_province = THIS any_pop = { literacy = -0.99 } }
+			BEL_1992 = { limit = { empty = yes } secede_province = THIS any_pop = { literacy = -0.99 } }
+			BEL_1996 = { limit = { empty = yes } secede_province = THIS any_pop = { literacy = -0.99 } }
 
+			# Countries that voted yes give up their land, everyone else gets the ultimatum
 			any_country = {
-				limit = { has_country_flag = yes_to_congo any_owned_province = { is_core = CNG } }
+				limit = { has_country_flag = yes_to_congo NOT = { tag = THIS } any_owned_province = { is_core = CNG } }
 				any_owned = { limit = { is_core = CNG } secede_province = THIS }
 			}
 			any_country = {
-				limit = { NOT = { has_country_flag = yes_to_congo } any_owned_province = { is_core = CNG } }
+				limit = { NOT = { has_country_flag = yes_to_congo } NOT = { tag = THIS } any_owned_province = { is_core = CNG } }
 				country_event = 955185
 			}
 			political_reform = exploitation
-			release = CNG
-			create_vassal = CNG
-			CNG = {
-				government = absolute_monarchy
-				military_reform = yes_foreign_training
-				military_reform = yes_foreign_weapons
-				activate_technology = flintlock_rifles
-				military_reform = yes_foreign_officers
-				military_reform = yes_foreign_artillery
-				activate_technology = bronze_muzzle_loaded_artillery
-				add_country_modifier = { name = western_presence duration = -1 }
+			random_owned = {
+				limit = { is_core = CNG }
+				owner = {
+					release = CNG
+					create_vassal = CNG
+					CNG = {
+						government = absolute_monarchy
+						military_reform = yes_foreign_training
+						military_reform = yes_foreign_weapons
+						activate_technology = flintlock_rifles
+						military_reform = yes_foreign_officers
+						military_reform = yes_foreign_artillery
+						activate_technology = bronze_muzzle_loaded_artillery
+						add_country_modifier = { name = western_presence duration = -1 }
+					}
+				}
 			}
 			random_owned = { limit = { owner = { has_country_flag = catholic_country } } CNG = { religion = catholic } }
 			random_owned = { limit = { owner = { has_country_flag = protestant_country } } CNG = { religion = protestant } }
@@ -2014,7 +2012,6 @@ country_event = {
 					}
 				}
 				#neutrality = yes
-				any_owned = { limit = { is_core = CNG } any_pop = { literacy = -0.99 } }
 				FROM = { inherit = THIS }
 			}
 			random_country = {
@@ -2038,12 +2035,11 @@ country_event = {
 				badboy = -1
 				any_owned = {
 					limit = { is_core = CNG }
-					any_pop = { literacy = -0.99 }
 					secede_province = FROM
 				}
 			}
 
-			any_owned = { limit = { is_core = CNG } secede_province = CNG }
+			any_owned = { limit = { is_core = CNG } secede_province = FROM }
 			relation = { who = FROM value = 25 }
 			any_country = { limit = { is_greater_power = yes } relation = { who = FROM value = 15 } }
 			treasury = 50000
@@ -2066,13 +2062,23 @@ country_event = {
 			name = "EVTOPTB955185"
 
 			set_country_flag = refused_to_cede_congo
-			badboy = 5
 			relation = { who = FROM value = -200 }
-			any_country = { limit = { is_greater_power = yes capital_scope = { continent = europe } NOT = { tag = THIS } }
-				relation = { who = THIS value = -225 }
-				casus_belli = { target = THIS type = cut_down_to_size months = 72 }
+			random_owned = {
+				limit = { owner = { civilized = yes } }
+				owner = {
+					badboy = 5
+					any_country = {
+						limit = { is_greater_power = yes capital_scope = { continent = europe } NOT = { tag = THIS } }
+						relation = { who = THIS value = -225 }
+						casus_belli = { target = THIS type = cut_down_to_size months = 72 }
+					}
+					FROM = { casus_belli = { target = THIS type = claim_congo_free_state months = 72 } }
+				}
 			}
-			FROM = { casus_belli = { target = THIS type = cut_down_to_size months = 72 } }
+			random_owned = {
+				limit = { owner = { civilized = no } }
+				owner = { FROM = { casus_belli = { target = THIS type = conquest_any months = 72 } } }
+			}
 
 			ai_chance = {
 				factor = 0.2
@@ -3123,6 +3129,57 @@ country_event = {
 
 			FROM = { any_owned = { limit = { is_core = CNG } secede_province = THIS } }
 			relation = { who = FROM value = 50 }
+		}
+	}
+
+	#Congo land gained by the conference winner is handed to the Congo Free State
+	country_event = {
+		id = 955195
+		title = "EVTNAME955195"
+		desc = "EVTDESC955195"
+		picture = "congo_station"
+
+		trigger = {
+			has_country_flag = congo_conference_winner
+			has_country_flag = zaire_master
+			war = no
+			NOT = { has_global_flag = congo_free_state_over }
+			any_owned_province = { is_core = CNG }
+			OR = {
+				CNG = { vassal_of = THIS }
+				AND = {
+					CNG = { exists = no }
+					is_possible_vassal = CNG
+				}
+			}
+		}
+
+		mean_time_to_happen = { days = 1 }
+
+		option = {
+			name = "EVTOPTA955195"
+
+			random_owned = {
+				limit = { CNG = { exists = no } }
+				owner = {
+					release_vassal = CNG
+					CNG = {
+						government = absolute_monarchy
+						military_reform = yes_foreign_training
+						military_reform = yes_foreign_weapons
+						activate_technology = flintlock_rifles
+						military_reform = yes_foreign_officers
+						military_reform = yes_foreign_artillery
+						activate_technology = bronze_muzzle_loaded_artillery
+						add_country_modifier = { name = western_presence duration = -1 }
+					}
+				}
+			}
+			any_owned = { limit = { is_core = CNG } secede_province = CNG }
+			random_owned = { limit = { owner = { has_country_flag = catholic_country } } CNG = { religion = catholic } }
+			random_owned = { limit = { owner = { has_country_flag = protestant_country } } CNG = { religion = protestant } }
+			random_owned = { limit = { owner = { has_country_flag = orthodox_country } } CNG = { religion = orthodox } }
+			random_owned = { limit = { owner = { has_country_flag = sunni_country } } CNG = { religion = sunni } }
 		}
 	}
 

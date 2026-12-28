@@ -71,6 +71,7 @@ peace_order = {
 	unification_humiliate_cb
 	take_from_sphere
 	restore_neutrality
+	claim_congo_free_state
 	free_allied_cores
 	liberate_country
 	free_peoples
@@ -85,7 +86,6 @@ peace_order = {
 	# cb_rr_save_the_republic		Gelre this is a placeholder for you
 	install_allied_puppet_government
 	gunboat
-	end_slave_trade
 	cut_down_to_size
 	cut_down_to_size_boxer
 	cut_down_to_size_taiping
@@ -111,7 +111,6 @@ peace_order = {
 	annex_africa_full
 	establish_protectorate_casus_belli
 	status_quo
-	test_end_war
 	# dismantle_factories -- no valid targets, please fix
 	take_puppet
 	# acquire_vassal_core_region
@@ -1859,10 +1858,34 @@ liberate_country = {
 			war_with = THIS
 			FROM = { involved_in_crisis = yes }
 		}
+		#Limits when the AI can use it
+		OR = {
+			THIS = { civilized = no }
+			war_with = THIS
+			THIS = { government = fascist_dictatorship }
+			THIS = { has_country_flag = communist_gov }
+			NOT = { relation = { who = THIS value = 0 } }
+			FROM = { involved_in_crisis = yes }
+			THIS = { ai = no }
+			has_global_flag = intervention_in_vietnam
+			has_global_flag = italy_fights_turk
+			has_global_flag = wakhan_treaty
+			has_global_flag = persia_treaty
+		}
+		OR = {
+			THIS = { NOT = { has_country_flag = in_great_war } }
+			NOT = { has_country_flag = dismantle_declared }
+			FROM = { involved_in_crisis = yes }
+			THIS = { ai = no }
+			has_global_flag = intervention_in_vietnam
+			has_global_flag = italy_fights_turk
+			has_global_flag = wakhan_treaty
+			has_global_flag = persia_treaty
+		}
 	}
 
-
 	allowed_countries = {
+		any_owned_province = { is_core = FROM }
 		NOT = {
 			FROM = { has_country_flag = unreleasable_country }
 			tag = FROM
@@ -2619,14 +2642,8 @@ great_game_cb = {
 				tag = AFG
 				THIS = { tag = ENG }
 				has_global_flag = afghan_1
-				OR = {
-					NOT = { has_global_flag = graveyard_of_empires  }
-					AND = {
-						has_global_flag = graveyard_of_empires
-						#TO DO: afgan_2 is never set; needs a Second Anglo-Afghan War event (1878), until then ENG loses this CB permanently after graveyard_of_empires
-						has_global_flag = afgan_2
-					}
-				}
+				#TO DO: needs a Second Anglo-Afghan War event (1878), until then ENG loses this CB permanently after graveyard_of_empires
+				NOT = { has_global_flag = graveyard_of_empires }
 			}
 			AND = { #If either conventions over Persia or Afghanistan escalate to war, and one side wins, it will allow them to use this CB to puppet outside their historical sphere
 				has_country_flag = great_game_won
@@ -5674,25 +5691,65 @@ install_allied_puppet_government = {
 	}
 
 	on_po_accepted = { 
+		THIS = { set_country_flag = external_coup }
 		random_owned = {
 			limit = {
 				THIS = { has_country_flag = communist_gov }
 			}
-			country_event = 96087
+			owner = { country_event = 96087 }
 		}
 		random_owned = {
 			limit = {
 				THIS = { government = fascist_dictatorship }
 			}
-			country_event = 96086
+			owner = { country_event = 96086 }
 		}
 		random_owned = {
 			limit = {
 				THIS = { has_country_flag = democracy_gov }
 			}
-			country_event = 96085
+			owner = { country_event = 96085 }
 		}
-		set_country_flag = external_coup
+	}
+}
+
+# Congo Conference - a civilized country refused the ultimatum
+claim_congo_free_state = {
+	sprite_index = 5
+	is_triggered_only = yes
+	months = 72
+	constructing_cb = no
+	crisis = no
+
+	badboy_factor = 0
+	prestige_factor = 1
+	peace_cost_factor = 0.7
+	penalty_factor = 1
+
+	break_truce_prestige_factor = 1
+	break_truce_infamy_factor = 1
+	break_truce_militancy_factor = 1
+	truce_months = 48
+
+	good_relation_prestige_factor = 1
+	good_relation_infamy_factor = 1
+	good_relation_militancy_factor = 1
+
+	allowed_countries = {
+		FROM = { tag = THIS }
+	}
+
+	allowed_states = {
+		any_owned_province = { is_core = CNG }
+	}
+
+	all_allowed_states = yes
+	po_transfer_provinces = yes
+
+	war_name = WAR_ALL_CORES_NAME
+
+	on_po_accepted = {
+		country_event = 2650	# Territorial Loss event
 	}
 }
 
@@ -6408,39 +6465,6 @@ take_capital = {
 	on_po_accepted = {
 		plurality = -15
 	}
-}
-
-# Forced Truces
-test_end_war = {
-	sprite_index = 20
-	is_triggered_only = yes
-	months = 0
-	crisis = no
-
-	badboy_factor = 0
-	prestige_factor = 0
-	peace_cost_factor = 0
-	penalty_factor = 0
-
-	break_truce_prestige_factor = 0
-	break_truce_infamy_factor = 0
-	break_truce_militancy_factor = 0
-	truce_months = 48
-
-	good_relation_prestige_factor = 0
-	good_relation_infamy_factor = 0
-	good_relation_militancy_factor = 0
-
-	can_use = { THIS = { has_country_flag = dont_use_this_ever } }
-
-	allowed_states = {
-		NOT = { any_owned_province = { is_capital = yes } }
-	}
-
-	po_demand_state = yes
-	war_name = WAR_TREATY_SIGNING
-
-	on_add = { }
 }
 
 monroe2 = {
@@ -7159,55 +7183,6 @@ webster_ashburton_cb = {
 	on_add = {}
 
 	war_name = WAR_WEBSTER_ASHBURTON
-}
-
-end_slave_trade = {
-	sprite_index = 34
-	is_triggered_only = yes
-	months = 36
-	crisis = no
-	constructing_cb = no
-
-	badboy_factor = 0
-	prestige_factor = 1.5
-	peace_cost_factor = 15
-	penalty_factor = 1
-
-	break_truce_prestige_factor = 1
-	break_truce_infamy_factor = 1
-	break_truce_militancy_factor = 1
-	truce_months = 48
-
-	good_relation_prestige_factor = 1
-	good_relation_infamy_factor = 1
-	good_relation_militancy_factor = 1
-
-	always = no
-
-	can_use = {
-		has_country_flag = slave_trade_leader
-		THIS = { slavery = no_slavery }
-	}
-
-	po_remove_prestige = yes
-
-	on_po_accepted = {
-		clr_global_flag = slave_trade_reinstated
-		clr_country_flag = slave_trade_leader
-		clr_country_flag = the_slavery_debate
-		remove_country_modifier = the_slavery_debate_modifier
-		remove_country_modifier = atlantic_slave_trade
-		add_country_modifier = { name = national_confusion duration = 365 }
-		any_country = {
-			limit = { has_country_flag = slave_trader }
-			clr_country_flag = slave_trader
-			set_country_flag = slave_trade_ended
-		}
-	}
-
-	on_add = { }
-
-	war_name = WAR_END_SLAVE_TRADE
 }
 
 french_conquest_of_louisiana_france = {
