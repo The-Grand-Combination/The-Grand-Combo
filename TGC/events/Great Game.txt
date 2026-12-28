@@ -10,6 +10,32 @@ country_event = {
 
 	trigger = {
 		tag = ENG
+		NOT = {
+			any_greater_power = { war_with = THIS }
+			has_country_flag = no_more_great_game
+			has_country_flag = great_game_lost
+			has_country_modifier = punitive_effects
+			war_policy = pacifism
+			has_global_flag = british_dismantled
+			casus_belli = SIN
+			casus_belli = KAL
+			casus_belli = MAK
+			casus_belli = AFG
+			casus_belli = KAS
+			casus_belli = KOK
+			casus_belli = KHI
+			casus_belli = BUK
+			casus_belli = CRL
+			war_with = SIN
+			war_with = KAL
+			war_with = MAK
+			war_with = AFG
+			war_with = KAS
+			war_with = KOK
+			war_with = KHI
+			war_with = BUK
+			war_with = CRL
+		}
 		is_disarmed = no
 		is_greater_power = yes
 		RUS = { rank = 16 }
@@ -192,32 +218,6 @@ country_event = {
 				}
 			}
 		}
-		NOT = {
-			any_greater_power = { war_with = THIS }
-			has_country_flag = no_more_great_game
-			has_country_flag = great_game_lost
-			has_country_modifier = punitive_effects
-			war_policy = pacifism
-			has_global_flag = british_dismantled
-			casus_belli = SIN
-			casus_belli = KAL
-			casus_belli = MAK
-			casus_belli = AFG
-			casus_belli = KAS
-			casus_belli = KOK
-			casus_belli = KHI
-			casus_belli = BUK
-			casus_belli = CRL
-			war_with = SIN
-			war_with = KAL
-			war_with = MAK
-			war_with = AFG
-			war_with = KAS
-			war_with = KOK
-			war_with = KHI
-			war_with = BUK
-			war_with = CRL
-		}
 	}
 
 	mean_time_to_happen = {
@@ -391,9 +391,9 @@ country_event = {
 	picture = "greatpowers"
 
 	trigger = {
+		is_greater_power = yes
 		tag = RUS
 		is_disarmed = no
-		is_greater_power = yes
 		ENG = { is_greater_power = yes }
 		has_country_flag = monarchy_gov
 		AFG = {
@@ -568,6 +568,8 @@ country_event = {
 	picture = "rebellion"
 
 	trigger = {
+		is_vassal = no
+		civilized = no
 		OR = {	#r's note: vomit
 			tag = SIN
 			tag = KAL
@@ -586,20 +588,8 @@ country_event = {
 			}
 		}
 		war = no
-		civilized = no
-		is_vassal = no
 
-		ENG = { is_greater_power = yes }
-		RUS = { is_greater_power = yes }
-		NOT = {
-			has_global_flag = british_dismantled
-			has_country_modifier = border_incident
-		}
 		OR = {
-			AND = {
-				neighbour = ENG
-				NOT = { has_country_flag = border_incident_UK }
-			}
 			AND = {
 				neighbour = RUS
 				NOT = { has_country_flag = border_incident_RUS }
@@ -609,15 +599,16 @@ country_event = {
 				NOT = { has_country_flag = border_incident_UK }
 			}
 			AND = {
+				neighbour = ENG
+				NOT = { has_country_flag = border_incident_UK }
+			}
+			AND = {
 				any_neighbor_country = { vassal_of = RUS }
 				NOT = { has_country_flag = border_incident_RUS }
 			}
 		}
 		OR = {
 			RUS = {
-				is_disarmed = no
-				casus_belli = THIS
-				has_country_flag = monarchy_gov
 				NOT = {
 					relation = { who = THIS value = 100 }
 					is_sphere_leader_of = THIS
@@ -628,6 +619,9 @@ country_event = {
 					has_country_modifier = punitive_effects
 					war_policy = pacifism
 				}
+				casus_belli = THIS
+				is_disarmed = no
+				has_country_flag = monarchy_gov
 			}
 			ENG = {
 				is_disarmed = no
@@ -644,6 +638,12 @@ country_event = {
 					war_policy = pacifism
 				}
 			}
+		}
+		ENG = { is_greater_power = yes }
+		RUS = { is_greater_power = yes }
+		NOT = {
+			has_global_flag = british_dismantled
+			has_country_modifier = border_incident
 		}
 	}
 
@@ -1581,14 +1581,7 @@ province_event = {
 	picture = "prov_new_state"
 
 	trigger = {
-		OR = {
-			is_core = PER
-			is_core = KHR
-			is_core = KHZ
-			is_core = URM
-			is_core = RDL
-			is_core = MKN
-		}
+		owned_by = PER
 		OR = {
 			is_core = HRT #Herat
 			is_core = KHR #Khorasan
@@ -1604,7 +1597,14 @@ province_event = {
 				is_core = BHR #Bahrain
 			}
 		}
-		owned_by = PER
+		OR = {
+			is_core = PER
+			is_core = KHR
+			is_core = KHZ
+			is_core = URM
+			is_core = RDL
+			is_core = MKN
+		}
 	}
 
 	mean_time_to_happen = { days = 7 }

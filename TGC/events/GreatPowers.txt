@@ -16,14 +16,20 @@ country_event = {
 			}
 		}
 		any_greater_power = {
-			NOT = { is_sphere_leader_of = THIS }
 			OR = {
 				AND = {
-					THIS = { part_of_sphere = no }
 					diplomatic_influence = {
 						who = THIS
 						value = 50
 					}
+					THIS = { part_of_sphere = yes }
+				}
+				AND = {
+					diplomatic_influence = {
+						who = THIS
+						value = 50
+					}
+					THIS = { part_of_sphere = no }
 					NOT = {
 						diplomatic_influence = {
 							who = THIS
@@ -31,14 +37,8 @@ country_event = {
 						}
 					}
 				}
-				AND = {
-					THIS = { part_of_sphere = yes }
-					diplomatic_influence = {
-						who = THIS
-						value = 50
-					}
-				}
 			}
+			NOT = { is_sphere_leader_of = THIS }
 		}
 	}
 
@@ -60,8 +60,8 @@ country_event = {
 		}
 		modifier = {
 			factor = 0.75
-			is_secondary_power = no
 			rank = 32
+			is_secondary_power = no
 		}
 		modifier = {
 			factor = 0.5
@@ -175,9 +175,9 @@ country_event = {
 	picture = "greatpowers"
 
 	trigger = {
-		is_greater_power = yes
 		colonial_nation = yes
 		prestige = 200
+		is_greater_power = yes
 	}
 
 	mean_time_to_happen = {
@@ -233,9 +233,8 @@ country_event = {
 	desc = "EVTDESC19015"
 
 	trigger = {
-		ai = yes
-		war = no
 		rank = 16
+		war = no
 		OR = {
 			any_greater_power = {
 				alliance_with = THIS
@@ -255,6 +254,7 @@ country_event = {
 				}
 			}
 		}
+		ai = yes
 	}
 
 	mean_time_to_happen = {
@@ -310,18 +310,18 @@ country_event = {
 	desc = "EVTDESC19016"
 
 	trigger = {
-		ai = yes
-		is_greater_power = no
 		part_of_sphere = no
+		is_greater_power = no
 		war = no
 		any_greater_power = {
-			ai = yes
 			diplomatic_influence = {
 				who = THIS
 				value = 95
 			}
+			ai = yes
 			NOT = { truce_with = THIS }
 		}
+		ai = yes
 	}
 
 	mean_time_to_happen = {
@@ -355,8 +355,8 @@ country_event = {
 	picture = "treaty"
 
 	trigger = {
-		war = no
 		great_wars_enabled = no
+		war = no
 		part_of_sphere = yes
 		any_greater_power = {
 			alliance_with = THIS
@@ -393,21 +393,21 @@ country_event = {
 
 	trigger = {
 		war = no
-		ai = yes
 		OR = {
 			any_neighbor_country = {
 				alliance_with = THIS
-				NOT = { vassal_of = THIS }
-				NOT = { is_our_vassal = THIS }
 				NOT = { in_sphere = THIS }
 				NOT = { is_sphere_leader_of = THIS }
+				NOT = { vassal_of = THIS }
+				NOT = { is_our_vassal = THIS }
 			}
 			any_greater_power = {
 				alliance_with = THIS
-				NOT = { is_our_vassal = THIS }
 				NOT = { is_sphere_leader_of = THIS }
+				NOT = { is_our_vassal = THIS }
 			}
 		}
+		ai = yes
 	}
 
 	mean_time_to_happen = {
@@ -438,15 +438,15 @@ country_event = {
 	picture = "treaty"
 
 	trigger = {
-		war = no
-		ai = yes
 		is_greater_power = yes
+		war = no
 		any_greater_power = {
-			ai = yes
-			war = no
 			alliance_with = THIS
+			war = no
+			ai = yes
 			NOT = { tag = THIS }
 		}
+		ai = yes
 	}
 
 	mean_time_to_happen = {
@@ -498,10 +498,10 @@ country_event = {
 		picture = "prov_science_plant"
 
 		trigger = {
+			is_colonial = yes
 			owner = {
 				is_greater_power = yes
 			}
-			is_colonial = yes
 			NOT = {
 				life_rating = 25
 				has_global_flag = botanical_expedition_in_progress
@@ -640,11 +640,11 @@ country_event = {
 		picture = "Botanic_expedition"
 
 		trigger = {
-			has_country_flag = participates_in_botanical_expedition
 			upper_house = {
 				ideology = liberal
 				value = 0.3
 			}
+			has_country_flag = participates_in_botanical_expedition
 		}
 
 		mean_time_to_happen = {
@@ -957,13 +957,13 @@ country_event = {
 	fire_only_once = yes
 
 	trigger = {
+		year = 1900
 		is_greater_power = yes
 		war = yes
 		any_greater_power = { war_with = THIS }
 		any_greater_power = { war = yes alliance_with = THIS }
 		great_wars_enabled = no
 		NOT = { has_global_flag = great_wars_enabled }
-		year = 1900
 	}
 
 	mean_time_to_happen = {
@@ -999,23 +999,21 @@ country_event = {
 	picture = "deliberation"
 
 	trigger = {
-		war = no
-		is_greater_power = no
 		part_of_sphere = yes
-		NOT = { government = theocracy }
+		war = no
 		any_core = {
 			NOT = { owned_by = THIS }
-			empty = no
 			owner = {
 				number_of_states = 2
 				NOT = {
-					is_sphere_leader_of = THIS
+					is_vassal = yes
 					truce_with = THIS
 					alliance_with = THIS
-					is_vassal = yes
 					sphere_owner = { is_sphere_leader_of = THIS }
+					is_sphere_leader_of = THIS
 				}
 			}
+			empty = no
 		}
 		sphere_owner = {
 			alliance_with = THIS
@@ -1039,6 +1037,8 @@ country_event = {
 			has_country_flag = in_great_war
 			has_country_modifier = no_more_war
 		}
+		is_greater_power = no
+		NOT = { government = theocracy }
 	}
 
 	mean_time_to_happen = {
@@ -1715,6 +1715,7 @@ country_event = {
 	picture = "deliberation"
 
 	trigger = {
+		war = yes
 		has_country_modifier = neutrality
 		NOT = {
 			badboy = 1
@@ -1722,7 +1723,6 @@ country_event = {
 			any_owned_province = { NOT = { is_core = THIS } }
 			colonial_nation = yes
 		}
-		war = yes
 	}
 
 	mean_time_to_happen = {
@@ -1840,9 +1840,9 @@ country_event = {
 	fire_only_once = yes
 
 	trigger = {
+		great_wars_enabled = yes
 		# Audax Validator "." Ignore_NEXT
 		world_wars_enabled = no
-		great_wars_enabled = yes
 		NOT = { has_global_flag = world_wars_enabled }
 		year = 1905
 		mass_politics = 1
@@ -1908,9 +1908,9 @@ country_event = {
 		fire_only_once = yes
 
 		trigger = {
+			has_country_flag = called_the_tangier_protocol
 			check_variable = { which = yes_to_tangier value = 2.99 }
 			NOT = { check_variable = { which = no_to_tangier value = 3.99 } }
-			has_country_flag = called_the_tangier_protocol
 		}
 
 		mean_time_to_happen = { days = 1 }
@@ -1987,11 +1987,11 @@ country_event = {
 		fire_only_once = yes
 
 		trigger = {
-			OR = {
-				check_variable = { which = no_to_tangier value = 3.99 }
-				NOT = { check_variable = { which = yes_to_tangier value = 2.99 } }
-			}
 			has_country_flag = called_the_tangier_protocol
+			OR = {
+				NOT = { check_variable = { which = yes_to_tangier value = 2.99 } }
+				check_variable = { which = no_to_tangier value = 3.99 }
+			}
 		}
 
 		mean_time_to_happen = { days = 1 }

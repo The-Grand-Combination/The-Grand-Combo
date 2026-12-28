@@ -11,24 +11,24 @@ country_event = {
 
 	trigger = {
 		is_greater_power = yes
-		war = no
+		press_rights = free_press
 		steamers = 1
+		war = no
 		any_greater_power = {
-			num_of_ports = 5
-			any_owned_province = {
-				is_colonial = yes
-				OR = {
-					any_neighbor_province = { owned_by = THIS }
-					port = yes
-				}
-			}
 			NOT = {
 				alliance_with = THIS
 				truce_with = THIS
 			}
+			num_of_ports = 5
+			any_owned_province = {
+				is_colonial = yes
+				OR = {
+					port = yes
+					any_neighbor_province = { owned_by = THIS }
+				}
+			}
 		}
 		any_owned_province = { port = yes }
-		press_rights = free_press
 	}
 
 	mean_time_to_happen = {
@@ -173,18 +173,18 @@ country_event = {
 	picture = "Administration"
 
 	trigger = {
-		is_greater_power = yes
 		prestige = 200
+		is_greater_power = yes
 		any_greater_power = {
 			prestige = 200
 			NOT = {
-				has_country_modifier = neutrality
-				war_with = THIS
 				truce_with = THIS
 				relation = {
 					who = THIS
 					value = 50
 				}
+				war_with = THIS
+				has_country_modifier = neutrality
 			}
 		}
 		NOT = { has_country_modifier = neutrality }
@@ -361,15 +361,15 @@ country_event = {
 		any_owned_province = {
 			is_colonial = yes
 			any_neighbor_province = {
-				NOT = { owned_by = THIS }
 				is_colonial = yes
+				NOT = { owned_by = THIS }
 				owner = {
 					is_vassal = no
 					NOT = {
-						war_with = THIS
-						truce_with = THIS
-						has_country_modifier = neutrality
 						relation = { who = THIS value = 50 }
+						truce_with = THIS
+						war_with = THIS
+						has_country_modifier = neutrality
 					}
 				}
 			}
@@ -510,21 +510,21 @@ country_event = {
 	picture = "Thermopylae"
 
 	trigger = {
+		num_of_ports = 1
 		economic_policy = laissez_faire
-		has_country_flag = agressive_tag
 		any_neighbor_country = {
-			is_vassal = no
 			num_of_ports = 1
 			NOT = {
 				economic_policy = laissez_faire
-				has_country_modifier = neutrality
 				relation = {
 					who = THIS
 					value = 100
 				}
+				has_country_modifier = neutrality
 			}
+			is_vassal = no
 		}
-		num_of_ports = 1
+		has_country_flag = agressive_tag
 		NOT = { has_country_modifier = neutrality }
 	}
 	mean_time_to_happen = {
@@ -624,17 +624,17 @@ country_event = {
 	picture = "Waitangi"
 
 	trigger = {
-		civilized = no
-		colonial_nation = no
 		is_vassal = no
+		colonial_nation = no
+		civilized = no
 		any_neighbor_country = {
-			is_vassal = no
-			colonial_nation = yes
 			civilized = yes
+			colonial_nation = yes
 			NOT = {
-				has_country_modifier = neutrality
 				relation = { who = THIS value = 100 }
+				has_country_modifier = neutrality
 			}
+			is_vassal = no
 		}
 		NOT = { has_country_flag = spectator }
 	}
@@ -740,14 +740,14 @@ country_event = {
 		any_neighbor_country = {
 			is_vassal = yes
 			NOT = { vassal_of = THIS }
-			overlord = { NOT = { truce_with = THIS } }
 			OR = {
-				any_owned_province = { is_core = THIS }
 				overlord = {
 					NOT = { relation = { who = THIS value = -50 } }
 					NOT = { neighbour = THIS }
 				}
+				any_owned_province = { is_core = THIS }
 			}
+			overlord = { NOT = { truce_with = THIS } }
 		}
 		ai = yes
 	}
@@ -761,8 +761,8 @@ country_event = {
 		modifier = {
 			factor = 0.1
 			any_neighbor_country = {
-				is_vassal = yes
 				overlord = { war_with = THIS }
+				is_vassal = yes
 			}
 		}
 	}
@@ -802,19 +802,6 @@ country_event = {
 
 	trigger = {
 		government = fascist_dictatorship
-		any_neighbor_country = {
-			is_vassal = no
-			NOT = {
-				brigades_compare = 1
-				has_country_modifier = neutrality
-				alliance_with = THIS
-				truce_with = THIS
-				in_sphere = THIS
-				is_vassal = yes
-			}
-			any_owned_province = { is_colonial = no any_neighbor_province = { owned_by = THIS } }
-		}
-		is_disarmed = no
 		NOT = {
 			badboy = 0.5
 			has_country_modifier = neutrality
@@ -822,6 +809,19 @@ country_event = {
 			has_country_flag = in_great_war
 			has_country_modifier = no_more_war
 		}
+		any_neighbor_country = {
+			is_vassal = no
+			NOT = {
+				truce_with = THIS
+				alliance_with = THIS
+				brigades_compare = 1
+				has_country_modifier = neutrality
+				in_sphere = THIS
+				is_vassal = yes
+			}
+			any_owned_province = { any_neighbor_province = { owned_by = THIS } is_colonial = no }
+		}
+		is_disarmed = no
 	}
 
 	mean_time_to_happen = {
@@ -1005,27 +1005,27 @@ country_event = {
 		picture = "prov_new_land"
 
 		trigger = {
-			OR = {
-				is_primary_culture = yes
-				is_accepted_culture = yes
-			}
-			any_neighbor_province = { is_core = THIS }
-			controlled_by = THIS
-			owned_by = THIS
 			is_colonial = no
-			is_overseas = no
-			owner = {
-				civilized = yes
-				war = no
-				is_vassal = no
-				is_substate = no
-				NOT = { any_owned_province = { has_province_modifier = genocide } }
-			}
 			NOT = {
 				is_core = THIS
 				has_province_modifier = core_integration
 				has_province_modifier = integration_refusal
 				has_province_modifier = nationalist_agitation
+			}
+			is_overseas = no
+			any_neighbor_province = { is_core = THIS }
+			OR = {
+				is_accepted_culture = yes
+				is_primary_culture = yes
+			}
+			controlled_by = THIS
+			owned_by = THIS
+			owner = {
+				war = no
+				is_vassal = no
+				civilized = yes
+				is_substate = no
+				NOT = { any_owned_province = { has_province_modifier = genocide } }
 			}
 		}
 
@@ -1063,8 +1063,8 @@ country_event = {
 				factor = 1.5
 				state_scope = {
 					any_owned_province = {
-						is_primary_culture = no
 						is_accepted_culture = no
+						is_primary_culture = no
 					}
 				}
 			}
@@ -1236,6 +1236,16 @@ country_event = {
 
 		trigger = {
 			has_province_modifier = core_integration
+			is_colonial = no
+			controlled_by = THIS
+			OR = {
+				any_neighbor_province = { is_core = THIS }
+				is_overseas = yes
+			}
+			OR = {
+				is_primary_culture = yes
+				is_accepted_culture = yes
+			}
 			owner = {
 				civilized = yes
 				war = no
@@ -1245,17 +1255,7 @@ country_event = {
 				is_core = THIS
 				has_province_modifier = nationalist_agitation
 			}
-			controlled_by = THIS
 			owned_by = THIS
-			is_colonial = no
-			OR = {
-				is_primary_culture = yes
-				is_accepted_culture = yes
-			}
-			OR = {
-				any_neighbor_province = { is_core = THIS }
-				is_overseas = yes
-			}
 		}
 
 		mean_time_to_happen = {
@@ -1523,9 +1523,9 @@ country_event = {
 		picture = "deliberation"
 
 		trigger = {
-			any_owned_province = { has_province_modifier = national_assimilation }
 			citizens_rights = all_voting_pops
 			war = no
+			any_owned_province = { has_province_modifier = national_assimilation }
 		}
 
 		mean_time_to_happen = {
@@ -2031,6 +2031,7 @@ country_event = {
 		picture = "prov_flags"
 
 		trigger = {
+			is_colonial = no
 			OR = {
 				has_province_modifier = national_assimilation_acceptance
 				AND = { #I have no clue at all why someone made this exception but ill roll with it I guess
@@ -2056,7 +2057,6 @@ country_event = {
 			NOT = { has_province_modifier = nationalist_agitation }
 			controlled_by = THIS
 			owned_by = THIS
-			is_colonial = no
 			owner = {
 				civilized = yes
 				war = no

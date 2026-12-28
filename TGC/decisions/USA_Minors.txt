@@ -7,6 +7,10 @@ political_decisions = {
 		picture = apply_for_usa_statehood
 		potential = {
 			has_country_flag = can_apply_for_usa_statehood
+			OR = {
+				has_country_flag = democracy_gov
+				has_country_flag = constitutional_monarchy_gov
+			}
 			#AND = { # Currently buggy
 			#	OR = {
 			#		tag = NEW
@@ -31,15 +35,11 @@ political_decisions = {
 				vassal_of = USA
 			}
 			OR = {
+				in_sphere = USA
 				AND = {
 					part_of_sphere = no
 					NOT = { primary_culture = anglo_canadian }
 				}
-				in_sphere = USA
-			}
-			OR = {
-				has_country_flag = democracy_gov
-				has_country_flag = constitutional_monarchy_gov
 			}
 			is_greater_power = no
 			NOT = { has_country_flag = alaskan_frontier_usa }
@@ -104,6 +104,8 @@ political_decisions = {
 	rejoin_usa = {
 		potential = {
 			neighbour = USA
+			is_greater_power = no
+			has_global_flag = second_american_civil_war		# The Disunited States event fired
 			OR = {
 				AND = {
 					tag = CAL
@@ -136,9 +138,7 @@ political_decisions = {
 					has_global_flag = rio_grande_is_a_state
 				}
 			}
-			has_global_flag = second_american_civil_war		# The Disunited States event fired
 			NOT = { has_global_flag = disunited_states }	# But the Union Reborn fired as well
-			is_greater_power = no
 			USA = {
 				war = no
 				owns = 139
@@ -452,11 +452,12 @@ political_decisions = {
 	NAF_selfdetermination = {
 		picture = black_belt
 		potential = {
+			USA_205 = { owned_by = THIS } # South Carolina
+			has_country_flag = communist_gov
 			OR = {
 				tag = USA
 				tag = CSA
 			}
-			has_country_flag = communist_gov
 			NOT = {
 				has_global_flag = NAF_selfdetermination
 				exists = NAF
@@ -466,7 +467,6 @@ political_decisions = {
 			USA_196 = { owned_by = THIS } # Alabama
 			USA_200 = { owned_by = THIS } # Florida
 			USA_201 = { owned_by = THIS } # Georgia
-			USA_205 = { owned_by = THIS } # South Carolina
 		}
 
 		allow = {
@@ -901,10 +901,10 @@ political_decisions = {
 		picture = all_texas
 		potential = {
 			has_country_flag = cal_n_tex
+			has_global_flag = treaty_of_new_york
 			is_vassal = no
 			war = no
 			NOT = { has_global_flag = sacramento_austin_pact }
-			has_global_flag = treaty_of_new_york
 		}
 
 		allow = {
@@ -1152,8 +1152,8 @@ political_decisions = {
 	tex_support_csa = {
 		picture = reform_csa
 		potential = {
-			tag = TEX
 			exists = CSA
+			tag = TEX
 			is_vassal = no
 			NOT = {
 				alliance_with = CSA
@@ -1260,8 +1260,6 @@ political_decisions = {
 	texan_claims = {
 		picture = all_texas
 		potential = {
-			tag = TEX
-			exists = yes
 			is_vassal = no
 			BIG_TEXAS = {
 				NOT = {
@@ -1269,6 +1267,8 @@ political_decisions = {
 					is_core = THIS
 				}
 			}
+			tag = TEX
+			exists = yes
 			NOT = { has_country_flag = texan_claims }
 		}
 
@@ -1299,9 +1299,9 @@ political_decisions = {
 	tex_final_independence = {
 		picture = switch_to_liberty
 		potential = {
+			any_owned_province = { is_core = USA }
 			tag = TEX
 			exists = USA
-			any_owned_province = { is_core = USA }
 			NOT = { has_country_flag = texas_final_independence }
 		}
 
@@ -1333,9 +1333,9 @@ political_decisions = {
 	tex_claim_rio_grande = {
 		picture = manifest_destiny
 		potential = {
+			has_country_flag = texas_final_independence
 			tag = TEX
 			exists = MEX
-			has_country_flag = texas_final_independence
 			NOT = { has_country_flag = rgr_claimed }
 			OR = {
 				NOT = { exists = RGR }

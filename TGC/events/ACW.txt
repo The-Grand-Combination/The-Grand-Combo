@@ -823,8 +823,8 @@
 					slavery = freedom_of_womb
 				}
 				any_state = {
-					is_slave = no
 					is_colonial = no
+					is_slave = no
 					NOT = { any_owned_province = { has_province_modifier = yankee_doodle } }
 					any_owned_province = { any_pop = { has_pop_culture = yankee } }
 				}
@@ -1658,8 +1658,8 @@
 				}
 				any_state = {
 					is_colonial = no
-					NOT = { any_owned_province = { has_province_modifier = american_anti_slavery_society } }
 					any_owned_province = { any_neighbor_province = { state_scope = { is_slave = no } } }
+					NOT = { any_owned_province = { has_province_modifier = american_anti_slavery_society } }
 				}
 				NOT = { has_global_flag = american_civil_war_has_happened }
 			}
@@ -2405,6 +2405,7 @@
 
 			trigger = {
 				tag = USA
+				NOT = { has_country_flag = fugitive_slave_act_enacted }
 				OR = {
 					slavery = yes_slavery
 					slavery = freedom_of_womb
@@ -2416,7 +2417,6 @@
 					any_owned_province = { any_neighbor_province = { state_scope = { is_slave = yes } } }
 				}
 				NOT = { has_global_flag = american_civil_war_has_happened }
-				NOT = { has_country_flag = fugitive_slave_act_enacted }
 				NOT = { has_country_modifier = fugitive_slave }
 			}
 
@@ -2979,8 +2979,8 @@
 				has_country_flag = kansas_nebraska_act_acting
 				any_state = {
 					is_colonial = yes
-					any_owned_province = { continent = north_america }
 					NOT = { any_owned_province = { has_province_modifier = free_staters } }
+					any_owned_province = { continent = north_america }
 					any_owned_province = { any_neighbor_province = { state_scope = { OR = { is_slave = no is_colonial = yes } } } }
 					any_owned_province = { any_pop = { has_pop_culture = yankee } }
 				}
@@ -3309,12 +3309,12 @@
 			desc = "EVTDESC16200"
 
 			trigger = {
+				has_province_modifier = free_staters
 				owner = {
 					tag = USA
 					slavery = yes_slavery
 				}
 				has_province_modifier = border_ruffians
-				has_province_modifier = free_staters
 				NOT = { has_global_flag = american_civil_war_has_happened }
 				owner = { NOT = { has_country_flag = bleeding_kansas } }
 			}
@@ -3360,11 +3360,11 @@
 			desc = "EVTDESC16210"
 
 			trigger = {
+				has_province_modifier = bleeding_state
 				owner = {
 					tag = USA
 					slavery = yes_slavery
 				}
-				has_province_modifier = bleeding_state
 				NOT = { has_global_flag = american_civil_war_has_happened }
 			}
 
@@ -3465,11 +3465,11 @@
 			desc = "EVTDESC16230"
 
 			trigger = {
+				has_province_modifier = bleeding_state
 				owner = {
 					tag = USA
 					slavery = yes_slavery
 				}
-				has_province_modifier = bleeding_state
 				NOT = { has_global_flag = american_civil_war_has_happened }
 			}
 
@@ -3523,11 +3523,11 @@
 			desc = "EVTDESC16240"
 
 			trigger = {
+				has_province_modifier = bleeding_state
 				owner = {
 					tag = USA
 					slavery = yes_slavery
 				}
-				has_province_modifier = bleeding_state
 				NOT = { has_global_flag = american_civil_war_has_happened }
 			}
 
@@ -3806,6 +3806,13 @@
 			picture = "prov_csa_flag"
 
 			trigger = {
+				continent = north_america
+				owner = {
+					tag = USA
+					slavery = yes_slavery
+					state_n_government = 1
+					NOT = { has_global_flag = american_civil_war_has_happened }
+				}
 				OR = {
 					is_core = USA
 					region = USA_129	# Oklahoma
@@ -3820,6 +3827,16 @@
 				}
 				state_scope = { is_slave = yes }
 				OR = { # Either in the Confederate heartland or neighboring it/CSA cores
+					region = USA_211	# Virginia
+					region = USA_219	# Maryland
+					region = USA_2556	# North Carolina
+					region = USA_188	# Tennessee
+					region = USA_205	# South Carolina
+					region = USA_144	# Arkansas
+					region = USA_139	# Louisiana
+					region = USA_222	# Delaware
+					region = USA_218	# West Virginia
+					region = USA_196	# Alabama
 					state_scope = {
 						# Audax Validator "." Ignore_NEXT
 						any_neighbor_province = { # To prevent disconnected CSA
@@ -3840,29 +3857,12 @@
 							region = USA_218	# West Virginia
 						}
 					}
-					region = USA_196	# Alabama
-					region = USA_144	# Arkansas
 					region = USA_200	# Florida
 					region = USA_201	# Georgia
 					region = USA_185	# Kentucky
-					region = USA_139	# Louisiana
-					region = USA_219	# Maryland
-					region = USA_222	# Delaware
 					region = USA_194	# Mississippi
-					region = USA_2556	# North Carolina
-					region = USA_205	# South Carolina
-					region = USA_188	# Tennessee
-					region = USA_211	# Virginia
-					region = USA_218	# West Virginia
 				}
 				NOT = { is_core = CSA }
-				continent = north_america
-				owner = {
-					tag = USA
-					slavery = yes_slavery
-					state_n_government = 1
-					NOT = { has_global_flag = american_civil_war_has_happened }
-				}
 				OR = {
 					owner = { has_global_flag = acw_bypass }
 					average_consciousness = 6
@@ -3952,26 +3952,7 @@
 			picture = "prov_csa_flag"
 
 			trigger = {
-				OR = {
-					region = USA_129 # Oklahoma
-					region = USA_126 # Kansas
-					region = USA_124 # Nebraska
-					region = MEX_103 # New Mexico
-					region = MEX_100 # Arizona
-					region = USA_185 # Kentucky
-					region = USA_148 # Missouri
-					region = USA_219 # Maryland
-					region = USA_222 # Delaware
-				}
-				NOT = { is_core = CSA }
-				NOT = { is_core = FSA }
 				is_core = USA
-				owner = {
-					tag = USA
-					OR = { upper_house_composition = population_equal_weight owner = { has_global_flag = acw_bypass } }
-					NOT = { has_global_flag = american_civil_war_has_happened }
-				}
-				state_scope = { is_slave = no }
 				state_scope = {
 					# Audax Validator "." Ignore_NEXT
 					any_neighbor_province = { # Neighboring CSA cores / the Confederate heartland
@@ -3994,6 +3975,25 @@
 						}
 					}
 				}
+				OR = {
+					region = USA_129 # Oklahoma
+					region = USA_126 # Kansas
+					region = USA_124 # Nebraska
+					region = MEX_103 # New Mexico
+					region = MEX_100 # Arizona
+					region = USA_185 # Kentucky
+					region = USA_148 # Missouri
+					region = USA_219 # Maryland
+					region = USA_222 # Delaware
+				}
+				NOT = { is_core = CSA }
+				NOT = { is_core = FSA }
+				owner = {
+					tag = USA
+					OR = { upper_house_composition = population_equal_weight owner = { has_global_flag = acw_bypass } }
+					NOT = { has_global_flag = american_civil_war_has_happened }
+				}
+				state_scope = { is_slave = no }
 				OR = {
 					average_consciousness = 5
 					average_militancy = 5
@@ -4703,8 +4703,8 @@
 			picture = "treaty"
 
 			trigger = {
-				has_country_flag = ongoing_acw_intervention
 				war_with = USA
+				has_country_flag = ongoing_acw_intervention
 				USA = { NOT = { war_with = CSA } }
 			}
 
@@ -5019,8 +5019,8 @@
 				picture = "coloured_troops_line"
 
 				trigger = {
-					has_country_flag = coloured_troops
 					slavery = yes_slavery
+					has_country_flag = coloured_troops
 					war = no
 					has_global_flag = american_civil_war_has_happened
 					NOT = { has_country_flag = freed_soldiers }
@@ -6255,16 +6255,16 @@
 		picture = "prov_civilwar_family"
 
 		trigger = {
-			is_core = USA
-			NOT = { is_core = CSA }
-			NOT = { is_core = FSA }
 			continent = north_america
+			is_core = USA
 			owner = {
-				tag = USA
 				slavery = freedom_of_womb
+				tag = USA
 				has_country_flag = second_constitutional_convention
 				NOT = { has_global_flag = american_civil_war_has_happened }
 			}
+			NOT = { is_core = CSA }
+			NOT = { is_core = FSA }
 			state_scope = {
 				is_slave = no
 				# Audax Validator "." Ignore_NEXT
@@ -6332,15 +6332,15 @@
 
 		trigger = {
 			is_core = USA
-			NOT = { is_core = CSA }
-			NOT = { is_core = FSA }
-			continent = north_america
 			owner = {
-				tag = USA
 				slavery = yes_slavery
+				tag = USA
 				has_country_flag = second_constitutional_convention
 				NOT = { has_global_flag = american_civil_war_has_happened }
 			}
+			NOT = { is_core = CSA }
+			NOT = { is_core = FSA }
+			continent = north_america
 			state_scope = {
 				is_slave = no
 				# Audax Validator "." Ignore_NEXT
@@ -6760,6 +6760,7 @@
 		desc = "EVTDESC95261"
 
 		trigger = {
+			is_core = USA
 			owner = {
 				tag = USA
 				has_global_flag = disunited_states
@@ -6788,7 +6789,6 @@
 					}
 				}
 			}
-			is_core = USA
 			is_colonial = no
 		}
 
@@ -7198,8 +7198,8 @@
 			desc = "EVTDESC95266"
 
 			trigger = {
-				owned_by = USA
 				is_core = FSA
+				owned_by = USA
 				is_colonial = no
 				state_scope = { NOT = {	any_owned_province = { is_capital = yes } } }
 				OR = {
@@ -7464,8 +7464,20 @@
 			desc = "EVTDESC95268"
 
 			trigger = {
-				owned_by = USA
 				is_core = CSA
+				CSA = {
+					exists = yes
+					NOT = {
+						num_of_revolts = 1
+						is_disarmed = yes
+						truce_with = USA
+					}
+					OR = {
+						war = no
+						NOT = { national_provinces_occupied = .25 }
+					}
+				}
+				owned_by = USA
 				is_colonial = no
 				state_scope = { NOT = { any_owned_province = { is_capital = yes } } }
 				OR = {
@@ -7487,18 +7499,6 @@
 							}
 							average_militancy = 4
 						}
-					}
-				}
-				CSA = {
-					exists = yes
-					NOT = {
-						num_of_revolts = 1
-						is_disarmed = yes
-						truce_with = USA
-					}
-					OR = {
-						war = no
-						NOT = { national_provinces_occupied = .25 }
 					}
 				}
 			}
@@ -13680,20 +13680,20 @@
 			picture = "administration"
 
 			trigger = {
+				neighbour = CAN
+				war = no
+				is_greater_power = no
 				OR = {
 					tag = LSK # Alaska
 					tag = NEN # New England
 					tag = DAK # Dakota
 					tag = UOR # Oregon
 				}
-				war = no
-				is_greater_power = no
 				NOT = {
 					has_country_flag = asked_to_join_canada
 					in_sphere = USA
 				}
 				has_global_flag = second_american_civil_war
-				neighbour = CAN
 				OR = {
 					has_country_flag = democracy_gov
 					has_country_flag = constitutional_monarchy_gov

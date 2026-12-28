@@ -49,15 +49,15 @@ political_decisions = {
 
 	monthly_substate_payment = {
 		potential = {
-			NOT = { has_country_modifier = neutrality }
 			OR = {
 				is_substate = yes
 				AND = {
 					is_vassal = yes
-					is_substate = no
 					total_pops = 250000
+					is_substate = no
 				}
 			}
+			NOT = { has_country_modifier = neutrality }
 			ai = yes
 			NOT = { has_country_flag = exempt_from_vassal_contribution }
 		}
@@ -208,12 +208,9 @@ political_decisions = {
 
 	player_owes_money = {
 		potential = {
-			NOT = { has_country_modifier = neutrality }
 			OR = {
 				any_neighbor_country = {
 					ai = no
-					NOT = { has_country_flag = exempt_from_vassal_contribution }
-					NOT = { has_country_modifier = monthly_payment_made }
 					OR = {
 						is_substate = yes
 						AND = {
@@ -222,12 +219,15 @@ political_decisions = {
 							total_pops = 250000
 						}
 					}
+					NOT = { has_country_flag = exempt_from_vassal_contribution }
+					NOT = { has_country_modifier = monthly_payment_made }
 				}
 				any_neighbor_country = {
 					ai = no
 					check_variable = { which = owed_cash_money value = 1 }
 				}
 			}
+			NOT = { has_country_modifier = neutrality }
 			ai = yes
 		}
 
@@ -574,22 +574,23 @@ political_decisions = {
 
 	ai_give_warships_steamer = {
 		potential = {
+			total_amount_of_ships = 5
 			OR = {
 				is_greater_power = yes
 				tag = EIC
 			}
-			is_disarmed = no
+			NOT = { has_country_modifier = ai_warships_cooldown }
 			OR = {
 				tag = ENG
 				tag = EIC
 				tag = FRA
 				tag = ITA
 				AND = {
+					year = 1875
 					OR = {
 						tag = GER
 						tag = GCF
 					}
-					year = 1875
 				}
 				AND = {
 					OR = {
@@ -603,53 +604,53 @@ political_decisions = {
 					year = 1890
 				}
 			}
+			is_disarmed = no
 			invention = steamer_transports
-			total_amount_of_ships = 5
 			OR = {
 				#Before 1885
 				AND = {
-					NOT = { steel_steamers = 1 }
-					NOT = { total_amount_of_ships = 150 }
 					NOT = { tag = EIC }
 					NOT = { tag = ENG }
+					NOT = { steel_steamers = 1 }
+					NOT = { total_amount_of_ships = 150 }
 				}
 				AND = {
+					tag = ENG
 					NOT = { year = 1860 }
 					NOT = { total_amount_of_ships = 200 }
-					tag = ENG
 				}
 				AND = {
-					year = 1860
-					NOT = { steel_steamers = 1 }
-					NOT = { total_amount_of_ships = 250 }
 					tag = ENG
+					NOT = { steel_steamers = 1 }
+					year = 1860
+					NOT = { total_amount_of_ships = 250 }
 				}
 				#After 1885
 				AND = {
-					steel_steamers = 1
-					NOT = { total_amount_of_ships = 50 }
 					NOT = {
 						tag = EIC
 						tag = ENG
 						tag = GER
 						tag = FRA
 					}
+					steel_steamers = 1
+					NOT = { total_amount_of_ships = 50 }
 				}
 				AND = {
-					steel_steamers = 1
-					NOT = { year = 1905 }
-					NOT = { total_amount_of_ships = 100 }
 					tag = ENG
+					NOT = { year = 1905 }
+					steel_steamers = 1
+					NOT = { total_amount_of_ships = 100 }
 					owns = 1251
 				}
 				AND = {
-					steel_steamers = 1
-					NOT = { total_amount_of_ships = 80 }
 					OR = {
 						tag = GER
 						tag = FRA
 						tag = JAP
 					}
+					steel_steamers = 1
+					NOT = { total_amount_of_ships = 80 }
 				}
 				AND = {
 					tag = EIC
@@ -662,7 +663,6 @@ political_decisions = {
 					owns = 1251
 				}
 			}
-			NOT = { has_country_modifier = ai_warships_cooldown }
 			ai = yes
 			num_of_ports = 1
 		}
@@ -877,28 +877,28 @@ political_decisions = {
 	ai_give_warships_steamer_secondary_power = {
 		potential = {
 			is_secondary_power = yes
+			NOT = { has_country_modifier = ai_warships_cooldown }
+			num_of_ports = 1
 			OR = {
-				AND = {
-					NOT = { raider_group_doctrine = 1 }
-					NOT = { total_amount_of_ships = 30 }
-				}
-				#Before 1885
-				AND = {
-					raider_group_doctrine = 1
-					NOT = { steel_steamers = 1 }
-					NOT = { total_amount_of_ships = 55 }
-				}
 				#After 1885
 				AND = {
 					steel_steamers = 1
 					NOT = { total_amount_of_ships = 40 }
 				}
+				AND = {
+					NOT = { total_amount_of_ships = 30 }
+					NOT = { raider_group_doctrine = 1 }
+				}
+				#Before 1885
+				AND = {
+					NOT = { steel_steamers = 1 }
+					raider_group_doctrine = 1
+					NOT = { total_amount_of_ships = 55 }
+				}
 			}
-			NOT = { has_country_modifier = ai_warships_cooldown }
 			is_disarmed = no
 			year = 1837
 			ai = yes
-			num_of_ports = 1
 		}
 
 		allow = {
