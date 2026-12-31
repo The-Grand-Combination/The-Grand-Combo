@@ -1,0 +1,180 @@
+political_decisions = {
+
+	#Description: Scandinavia with a foothold in Scotland gains the "Reclaim the Danelaw" CB (cb_types.txt in the main mod).
+	reclaim_danelaw = {
+		picture = north_sea_empire
+		potential = {
+			tag = SCA
+			NOT = { exists = NSE }
+			NOT = { has_country_flag = danelaw_claimed }
+		}
+
+		allow = {
+			prestige = 200
+			war_policy = jingoism
+			is_disarmed = no
+			SCO = {
+				any_core = {
+					owned_by = THIS
+					NOT = { province_id = 1724 } # Orkney and Shetland don't count
+				}
+			}
+		}
+
+		effect = {
+			badboy = 15
+			set_country_flag = danelaw_claimed
+		}
+
+		ai_will_do = {
+			factor = 1
+			modifier = {
+				factor = 0
+				badboy = 0.6
+			}
+		}
+	}
+
+	#Description: Form the North Sea Empire after taking at least one of the claimed English states.
+	form_north_sea_empire = {
+		picture = north_sea_empire
+		potential = {
+			tag = SCA
+			has_country_flag = danelaw_claimed
+			NOT = { exists = NSE }
+		}
+
+		allow = {
+			war = no
+			OR = {
+				ENG_281 = { owned_by = THIS } # Yorkshire
+				ENG_277 = { owned_by = THIS } # North West England
+				ENG_284 = { owned_by = THIS } # West Midlands
+				ENG_288 = { owned_by = THIS } # North Midlands
+				ENG_291 = { owned_by = THIS } # South Midlands
+				ENG_300 = { owned_by = THIS } # South East England
+				ENG_296 = { owned_by = THIS } # South West England
+			}
+		}
+
+		effect = {
+			badboy = -5
+			all_core = { add_core = NSE }
+			change_tag = NSE
+			set_country_flag = scandinavian_realm
+			SCA = { all_core = { remove_core = SCA } }
+			ENG_281 = { add_core = NSE } # Yorkshire
+			ENG_277 = { add_core = NSE } # North West England
+			ENG_284 = { add_core = NSE } # West Midlands
+			ENG_288 = { add_core = NSE } # North Midlands
+			ENG_291 = { add_core = NSE } # South Midlands
+			ENG_300 = { add_core = NSE } # South East England
+			ENG_296 = { add_core = NSE } # South West England
+			# Scandinavia no longer exists, so keep it from being formed again
+			set_global_flag = kalmar_reformed
+			set_global_flag = scandinavian_political_union
+			# Event 203805 of the main mod covers the same theme
+			set_country_flag = north_sea_empire_claimed
+		}
+
+		ai_will_do = { factor = 1 }
+	}
+
+	#Description: Cores on Wales.
+	nse_secure_wales = {
+		picture = north_sea_empire
+		potential = {
+			tag = NSE
+			WHA = { any_core = { NOT = { is_core = THIS } } }
+		}
+
+		allow = {
+			war = no
+			is_disarmed = no
+			is_greater_power = yes
+			war_policy = jingoism
+			ENG_284 = { owned_by = THIS } # West Midlands
+		}
+
+		effect = {
+			prestige = 10
+			badboy = 5
+			WHA = { all_core = { add_core = NSE } }
+		}
+
+		ai_will_do = {
+			factor = 1
+			modifier = {
+				factor = 0
+				badboy = 0.6
+			}
+		}
+	}
+
+	#Description: Cores on Scotland.
+	nse_colonize_scotland = {
+		picture = north_sea_empire
+		potential = {
+			tag = NSE
+			SCO = { any_core = { NOT = { is_core = THIS } } }
+		}
+
+		allow = {
+			war = no
+			is_disarmed = no
+			is_greater_power = yes
+			war_policy = jingoism
+			SCO = {
+				any_core = {
+					owned_by = THIS
+					NOT = { province_id = 1724 } # Orkney and Shetland don't count
+				}
+			}
+		}
+
+		effect = {
+			prestige = 10
+			badboy = 5
+			SCO = { all_core = { add_core = NSE } }
+		}
+
+		ai_will_do = {
+			factor = 1
+			modifier = {
+				factor = 0
+				badboy = 0.6
+			}
+		}
+	}
+
+	#Description: Cores on Ireland.
+	nse_colonize_ireland = {
+		picture = north_sea_empire
+		potential = {
+			tag = NSE
+			IRE = { any_core = { NOT = { is_core = THIS } } }
+		}
+
+		allow = {
+			war = no
+			is_disarmed = no
+			is_greater_power = yes
+			war_policy = jingoism
+			ENG_277 = { owned_by = THIS } # North West England
+		}
+
+		effect = {
+			prestige = 10
+			badboy = 5
+			IRE = { all_core = { add_core = NSE } }
+		}
+
+		ai_will_do = {
+			factor = 1
+			modifier = {
+				factor = 0
+				badboy = 0.6
+			}
+		}
+	}
+}

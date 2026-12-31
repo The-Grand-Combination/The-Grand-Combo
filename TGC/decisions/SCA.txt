@@ -1,5 +1,8 @@
 political_decisions = {
 
+# scandinavian_realm is the country flag of Scandinavia and of what it can become (North Sea Empire): use it instead of
+# "tag = SCA" for what they share. Set in history/countries and wherever a country changes its tag to one of them.
+
 ## Finland ##
 
 	#Description: Remove the Finns from accepted cultures before forming Scandinavia.
@@ -7,7 +10,7 @@ political_decisions = {
 		picture = old_finnish_map
 		potential = {
 			has_country_modifier = leader_of_kalmar
-			NOT = { tag = SCA }
+			NOT = { has_country_flag = scandinavian_realm }
 			accepted_culture = finnish
 		}
 
@@ -31,7 +34,7 @@ political_decisions = {
 	claim_finland = {
 		picture = old_finnish_map
 		potential = {
-			tag = SCA
+			has_country_flag = scandinavian_realm
 			343 = { NOT = { is_core = THIS } }
 		}
 
@@ -41,7 +44,7 @@ political_decisions = {
 
 		effect = {
 			badboy = 4
-			FIN = { all_core = { add_core = SCA } }
+			FIN = { all_core = { add_core = THIS } }
 		}
 
 		ai_will_do = { factor = 1 }
@@ -51,7 +54,7 @@ political_decisions = {
 	embrace_the_finns = {
 		picture = form_scandinavia
 		potential = {
-			tag = SCA
+			has_country_flag = scandinavian_realm
 			NOT = { accepted_culture = finnish }
 		}
 
@@ -356,6 +359,7 @@ political_decisions = {
 			prestige = 40
 			all_core = { add_core = SCA }
 			change_tag = SCA
+			set_country_flag = scandinavian_realm
 			political_reform = federalism
 			remove_country_modifier = kalmar_union
 			remove_country_modifier = leader_of_kalmar
@@ -608,7 +612,7 @@ political_decisions = {
 					any_owned_province = { is_core = SCA }
 					war = no
 					NOT = {
-						tag = SCA
+						has_country_flag = scandinavian_realm
 						tag = DEN
 						tag = NOR
 						tag = SWE
@@ -630,20 +634,26 @@ political_decisions = {
 	scandinavia_unite_with_iceland = {
 		picture = map_iceland
 		potential = {
-			is_greater_power = yes
+			NOT = { has_country_flag = scandinavia_united_with_iceland }
 			OR = {
-				SCA = { vassal_of = THIS }
 				tag = SCA
+				has_country_flag = scandinavian_realm
+				# Overlord of Scandinavia
+				AND = {
+					SCA = { vassal_of = THIS }
+					is_greater_power = yes
+					OR = {
+						any_owned_province = { is_core = ICL }
+						is_sphere_leader_of = ICL
+					}
+					ICL = { any_core = { NOT = { is_core = SCA is_core = THIS } } }
+				}
 			}
-			OR = {
-				any_owned_province = { is_core = ICL }
-				is_sphere_leader_of = ICL
-			}
-			ICL = { any_core = { NOT = { is_core = SCA is_core = THIS } } }
 		}
 
 		allow = {
 			war = no
+			is_greater_power = yes
 			ICL = {
 				OR = {
 					in_sphere = THIS
@@ -666,10 +676,16 @@ political_decisions = {
 		}
 
 		effect = {
+			# Saves from before the flag
+			random_owned = {
+				limit = { owner = { tag = SCA NOT = { has_country_flag = scandinavian_realm } } }
+				owner = { set_country_flag = scandinavian_realm }
+			}
 			ICL = {
 				# Setup cores
 				all_core = {
 					limit = {
+						SCA = { vassal_of = THIS }
 						NOT = {
 							 OR = {
 								is_core = THIS
@@ -684,6 +700,10 @@ political_decisions = {
 						}
 					}
 					add_core = SCA
+				}
+				all_core = {
+					limit = { THIS = { has_country_flag = scandinavian_realm } }
+					add_core = THIS
 				}
 				# Overlord gets their cores
 				any_owned = {
@@ -712,14 +732,31 @@ political_decisions = {
 						}
 						vassal_of = THIS
 					}
-					NOT = { tag = SCA }
+					NOT = { has_country_flag = scandinavian_realm }
 					war = no
 					ai = yes
-					any_owned_province = { is_core = ICL is_core = SCA }
+					any_owned_province = {
+						is_core = ICL
+						OR = {
+							is_core = SCA
+							AND = {
+								THIS = { has_country_flag = scandinavian_realm }
+								is_core = THIS
+							}
+						}
+					}
 				}
 				country_event = 72664
 			}
-			SCA = {
+			random_country = {
+				limit = {
+					has_country_flag = scandinavian_realm
+					OR = {
+						tag = THIS
+						vassal_of = THIS
+					}
+				}
+				set_country_flag = scandinavia_united_with_iceland
 				add_accepted_culture = icelandic
 				inherit = ICL
 			}
@@ -732,20 +769,26 @@ political_decisions = {
 	scandinavia_unite_with_faroe = {
 		picture = map_iceland
 		potential = {
-			is_greater_power = yes
+			NOT = { has_country_flag = scandinavia_united_with_faroe }
 			OR = {
-				SCA = { vassal_of = THIS }
 				tag = SCA
+				has_country_flag = scandinavian_realm
+				# Overlord of Scandinavia
+				AND = {
+					SCA = { vassal_of = THIS }
+					is_greater_power = yes
+					OR = {
+						any_owned_province = { is_core = FRO }
+						is_sphere_leader_of = FRO
+					}
+					FRO = { any_core = { NOT = { is_core = SCA is_core = THIS } } }
+				}
 			}
-			OR = {
-				any_owned_province = { is_core = FRO }
-				is_sphere_leader_of = FRO
-			}
-			FRO = { any_core = { NOT = { is_core = SCA is_core = THIS } } }
 		}
 
 		allow = {
 			war = no
+			is_greater_power = yes
 			FRO = {
 				OR = {
 					in_sphere = THIS
@@ -768,10 +811,16 @@ political_decisions = {
 		}
 
 		effect = {
+			# Saves from before the flag
+			random_owned = {
+				limit = { owner = { tag = SCA NOT = { has_country_flag = scandinavian_realm } } }
+				owner = { set_country_flag = scandinavian_realm }
+			}
 			FRO = {
 				# Setup cores
 				all_core = {
 					limit = {
+						SCA = { vassal_of = THIS }
 						NOT = {
 							 OR = {
 								is_core = THIS
@@ -786,6 +835,10 @@ political_decisions = {
 						}
 					}
 					add_core = SCA
+				}
+				all_core = {
+					limit = { THIS = { has_country_flag = scandinavian_realm } }
+					add_core = THIS
 				}
 				# Overlord gets their cores
 				any_owned = {
@@ -814,14 +867,31 @@ political_decisions = {
 						}
 						vassal_of = THIS
 					}
-					NOT = { tag = SCA }
+					NOT = { has_country_flag = scandinavian_realm }
 					war = no
 					ai = yes
-					any_owned_province = { is_core = FRO is_core = SCA }
+					any_owned_province = {
+						is_core = FRO
+						OR = {
+							is_core = SCA
+							AND = {
+								THIS = { has_country_flag = scandinavian_realm }
+								is_core = THIS
+							}
+						}
+					}
 				}
 				country_event = 72664
 			}
-			SCA = {
+			random_country = {
+				limit = {
+					has_country_flag = scandinavian_realm
+					OR = {
+						tag = THIS
+						vassal_of = THIS
+					}
+				}
+				set_country_flag = scandinavia_united_with_faroe
 				add_accepted_culture = icelandic
 				inherit = FRO
 			}
@@ -834,20 +904,26 @@ political_decisions = {
 	scandinavia_unite_with_greenland = {
 		picture = map_iceland
 		potential = {
-			is_greater_power = yes
+			NOT = { has_country_flag = scandinavia_united_with_greenland }
 			OR = {
-				SCA = { vassal_of = THIS }
 				tag = SCA
+				has_country_flag = scandinavian_realm
+				# Overlord of Scandinavia
+				AND = {
+					SCA = { vassal_of = THIS }
+					is_greater_power = yes
+					OR = {
+						any_owned_province = { is_core = GRN }
+						is_sphere_leader_of = GRN
+					}
+					GRN = { any_core = { NOT = { is_core = SCA is_core = THIS } } }
+				}
 			}
-			OR = {
-				any_owned_province = { is_core = GRN }
-				is_sphere_leader_of = GRN
-			}
-			GRN = { any_core = { NOT = { is_core = SCA is_core = THIS } } }
 		}
 
 		allow = {
 			war = no
+			is_greater_power = yes
 			GRN = {
 				OR = {
 					in_sphere = THIS
@@ -870,10 +946,16 @@ political_decisions = {
 		}
 
 		effect = {
+			# Saves from before the flag
+			random_owned = {
+				limit = { owner = { tag = SCA NOT = { has_country_flag = scandinavian_realm } } }
+				owner = { set_country_flag = scandinavian_realm }
+			}
 			GRN = {
 				# Setup cores
 				all_core = {
 					limit = {
+						SCA = { vassal_of = THIS }
 						NOT = {
 							 OR = {
 								is_core = THIS
@@ -888,6 +970,10 @@ political_decisions = {
 						}
 					}
 					add_core = SCA
+				}
+				all_core = {
+					limit = { THIS = { has_country_flag = scandinavian_realm } }
+					add_core = THIS
 				}
 				# Overlord gets their cores
 				any_owned = {
@@ -916,14 +1002,33 @@ political_decisions = {
 						}
 						vassal_of = THIS
 					}
-					NOT = { tag = SCA }
+					NOT = { has_country_flag = scandinavian_realm }
 					war = no
 					ai = yes
-					any_owned_province = { is_core = GRN is_core = SCA }
+					any_owned_province = {
+						is_core = GRN
+						OR = {
+							is_core = SCA
+							AND = {
+								THIS = { has_country_flag = scandinavian_realm }
+								is_core = THIS
+							}
+						}
+					}
 				}
 				country_event = 72664
 			}
-			SCA = { inherit = GRN }
+			random_country = {
+				limit = {
+					has_country_flag = scandinavian_realm
+					OR = {
+						tag = THIS
+						vassal_of = THIS
+					}
+				}
+				set_country_flag = scandinavia_united_with_greenland
+				inherit = GRN
+			}
 		}
 
 		ai_will_do = { factor = 1 }
@@ -933,21 +1038,27 @@ political_decisions = {
 	scandinavia_unite_with_finland = {
 		picture = concede_finland
 		potential = {
-			is_greater_power = yes
+			NOT = { has_country_flag = scandinavia_united_with_finland }
 			OR = {
-				SCA = { vassal_of = THIS }
 				tag = SCA
+				has_country_flag = scandinavian_realm
+				# Overlord of Scandinavia
+				AND = {
+					SCA = { vassal_of = THIS }
+					is_greater_power = yes
+					OR = {
+						any_owned_province = { is_core = FIN }
+						is_sphere_leader_of = FIN
+					}
+					FIN = { any_core = { NOT = { is_core = SCA is_core = THIS } } }
+					NOT = { tag = RUS }
+				}
 			}
-			OR = {
-				any_owned_province = { is_core = FIN }
-				is_sphere_leader_of = FIN
-			}
-			FIN = { any_core = { NOT = { is_core = SCA is_core = THIS } } }
-			NOT = { tag = RUS }
 		}
 
 		allow = {
 			war = no
+			is_greater_power = yes
 			FIN = {
 				OR = {
 					in_sphere = THIS
@@ -970,10 +1081,16 @@ political_decisions = {
 		}
 
 		effect = {
+			# Saves from before the flag
+			random_owned = {
+				limit = { owner = { tag = SCA NOT = { has_country_flag = scandinavian_realm } } }
+				owner = { set_country_flag = scandinavian_realm }
+			}
 			FIN = {
 				# Setup cores
 				all_core = {
 					limit = {
+						SCA = { vassal_of = THIS }
 						NOT = {
 							 OR = {
 								is_core = THIS
@@ -988,6 +1105,10 @@ political_decisions = {
 						}
 					}
 					add_core = SCA
+				}
+				all_core = {
+					limit = { THIS = { has_country_flag = scandinavian_realm } }
+					add_core = THIS
 				}
 				# Overlord gets their cores
 				any_owned = {
@@ -1016,14 +1137,31 @@ political_decisions = {
 						}
 						vassal_of = THIS
 					}
-					NOT = { tag = SCA }
+					NOT = { has_country_flag = scandinavian_realm }
 					war = no
 					ai = yes
-					any_owned_province = { is_core = FIN is_core = SCA }
+					any_owned_province = {
+						is_core = FIN
+						OR = {
+							is_core = SCA
+							AND = {
+								THIS = { has_country_flag = scandinavian_realm }
+								is_core = THIS
+							}
+						}
+					}
 				}
 				country_event = 72664
 			}
-			SCA = {
+			random_country = {
+				limit = {
+					has_country_flag = scandinavian_realm
+					OR = {
+						tag = THIS
+						vassal_of = THIS
+					}
+				}
+				set_country_flag = scandinavia_united_with_finland
 				add_accepted_culture = finnish
 				inherit = FIN
 			}
@@ -1036,22 +1174,31 @@ political_decisions = {
 	scandinavia_unite_with_karelia = {
 		picture = concede_finland
 		potential = {
-			is_greater_power = yes
+			NOT = { has_country_flag = scandinavia_united_with_karelia }
 			OR = {
-				SCA = { vassal_of = THIS }
 				tag = SCA
+				has_country_flag = scandinavian_realm
+				# Overlord of Scandinavia
+				AND = {
+					SCA = { vassal_of = THIS accepted_culture = finnish }
+					is_greater_power = yes
+					OR = {
+						any_owned_province = { is_core = KRL }
+						is_sphere_leader_of = KRL
+					}
+					KRL = { any_core = { NOT = { is_core = SCA is_core = THIS } } }
+					NOT = { tag = RUS }
+				}
 			}
-			SCA = { accepted_culture = finnish }
-			OR = {
-				any_owned_province = { is_core = KRL }
-				is_sphere_leader_of = KRL
-			}
-			KRL = { any_core = { NOT = { is_core = SCA is_core = THIS } } }
-			NOT = { tag = RUS }
 		}
 
 		allow = {
 			war = no
+			is_greater_power = yes
+			OR = {
+				accepted_culture = finnish
+				SCA = { vassal_of = THIS accepted_culture = finnish }
+			}
 			KRL = {
 				OR = {
 					in_sphere = THIS
@@ -1074,10 +1221,16 @@ political_decisions = {
 		}
 
 		effect = {
+			# Saves from before the flag
+			random_owned = {
+				limit = { owner = { tag = SCA NOT = { has_country_flag = scandinavian_realm } } }
+				owner = { set_country_flag = scandinavian_realm }
+			}
 			KRL = {
 				# Setup cores
 				all_core = {
 					limit = {
+						SCA = { vassal_of = THIS }
 						NOT = {
 							 OR = {
 								is_core = THIS
@@ -1092,6 +1245,10 @@ political_decisions = {
 						}
 					}
 					add_core = SCA
+				}
+				all_core = {
+					limit = { THIS = { has_country_flag = scandinavian_realm } }
+					add_core = THIS
 				}
 				# Overlord gets their cores
 				any_owned = {
@@ -1120,14 +1277,31 @@ political_decisions = {
 						}
 						vassal_of = THIS
 					}
-					NOT = { tag = SCA }
+					NOT = { has_country_flag = scandinavian_realm }
 					war = no
 					ai = yes
-					any_owned_province = { is_core = KRL is_core = SCA }
+					any_owned_province = {
+						is_core = KRL
+						OR = {
+							is_core = SCA
+							AND = {
+								THIS = { has_country_flag = scandinavian_realm }
+								is_core = THIS
+							}
+						}
+					}
 				}
 				country_event = 72664
 			}
-			SCA = {
+			random_country = {
+				limit = {
+					has_country_flag = scandinavian_realm
+					OR = {
+						tag = THIS
+						vassal_of = THIS
+					}
+				}
+				set_country_flag = scandinavia_united_with_karelia
 				add_accepted_culture = finnish
 				inherit = KRL
 			}
@@ -1140,22 +1314,31 @@ political_decisions = {
 	scandinavia_unite_with_estonia = {
 		picture = annex_united_baltic_duchy
 		potential = {
-			is_greater_power = yes
+			NOT = { has_country_flag = scandinavia_united_with_estonia }
 			OR = {
-				SCA = { vassal_of = THIS }
 				tag = SCA
+				has_country_flag = scandinavian_realm
+				# Overlord of Scandinavia
+				AND = {
+					SCA = { vassal_of = THIS accepted_culture = finnish }
+					is_greater_power = yes
+					OR = {
+						any_owned_province = { is_core = EST }
+						is_sphere_leader_of = EST
+					}
+					EST = { any_core = { NOT = { is_core = SCA is_core = THIS } } }
+					NOT = { tag = RUS }
+				}
 			}
-			SCA = { accepted_culture = finnish }
-			OR = {
-				any_owned_province = { is_core = EST }
-				is_sphere_leader_of = EST
-			}
-			EST = { any_core = { NOT = { is_core = SCA is_core = THIS } } }
-			NOT = { tag = RUS }
 		}
 
 		allow = {
 			war = no
+			is_greater_power = yes
+			OR = {
+				accepted_culture = finnish
+				SCA = { vassal_of = THIS accepted_culture = finnish }
+			}
 			EST = {
 				OR = {
 					in_sphere = THIS
@@ -1178,10 +1361,16 @@ political_decisions = {
 		}
 
 		effect = {
+			# Saves from before the flag
+			random_owned = {
+				limit = { owner = { tag = SCA NOT = { has_country_flag = scandinavian_realm } } }
+				owner = { set_country_flag = scandinavian_realm }
+			}
 			EST = {
 				# Setup cores
 				all_core = {
 					limit = {
+						SCA = { vassal_of = THIS }
 						NOT = {
 							 OR = {
 								is_core = THIS
@@ -1196,6 +1385,10 @@ political_decisions = {
 						}
 					}
 					add_core = SCA
+				}
+				all_core = {
+					limit = { THIS = { has_country_flag = scandinavian_realm } }
+					add_core = THIS
 				}
 				# Overlord gets their cores
 				any_owned = {
@@ -1224,14 +1417,31 @@ political_decisions = {
 						}
 						vassal_of = THIS
 					}
-					NOT = { tag = SCA }
+					NOT = { has_country_flag = scandinavian_realm }
 					war = no
 					ai = yes
-					any_owned_province = { is_core = EST is_core = SCA }
+					any_owned_province = {
+						is_core = EST
+						OR = {
+							is_core = SCA
+							AND = {
+								THIS = { has_country_flag = scandinavian_realm }
+								is_core = THIS
+							}
+						}
+					}
 				}
 				country_event = 72664
 			}
-			SCA = {
+			random_country = {
+				limit = {
+					has_country_flag = scandinavian_realm
+					OR = {
+						tag = THIS
+						vassal_of = THIS
+					}
+				}
+				set_country_flag = scandinavia_united_with_estonia
 				add_accepted_culture = estonian
 				inherit = EST
 			}
@@ -1240,12 +1450,216 @@ political_decisions = {
 		ai_will_do = { factor = 1 }
 	}
 
+	#Description: Scandinavia or their overlord can unite with Latvia if they own or sphere all cores. Follows the one with Estonia.
+	scandinavia_unite_with_latvia = {
+		picture = annex_united_baltic_duchy
+		potential = {
+			NOT = { has_country_flag = scandinavia_united_with_latvia }
+			OR = {
+				tag = SCA
+				has_country_flag = scandinavian_realm
+				# Overlord of Scandinavia
+				AND = {
+					SCA = { vassal_of = THIS accepted_culture = estonian }
+					is_greater_power = yes
+					OR = {
+						any_owned_province = { is_core = LAT }
+						is_sphere_leader_of = LAT
+					}
+					LAT = { any_core = { NOT = { is_core = SCA is_core = THIS } } }
+					NOT = { tag = RUS }
+				}
+			}
+		}
+
+		allow = {
+			war = no
+			is_greater_power = yes
+			OR = {
+				accepted_culture = estonian
+				SCA = { vassal_of = THIS accepted_culture = estonian }
+			}
+			LAT = {
+				OR = {
+					in_sphere = THIS
+					all_core = {
+						OR = {
+							owned_by = THIS
+							owner = {
+								in_sphere = THIS
+								is_vassal = no
+								war = no
+							}
+							owner = {
+								vassal_of = THIS
+								war = no
+							}
+						}
+					}
+				}
+			}
+		}
+
+		effect = {
+			# Saves from before the flag
+			random_owned = {
+				limit = { owner = { tag = SCA NOT = { has_country_flag = scandinavian_realm } } }
+				owner = { set_country_flag = scandinavian_realm }
+			}
+			LAT = {
+				# Setup cores
+				all_core = {
+					limit = {
+						SCA = { vassal_of = THIS }
+						NOT = {
+							 OR = {
+								is_core = THIS
+								AND = {
+									THIS = { is_culture_group = germanic }
+									OR = {
+										is_core = GER
+										is_core = GCF
+									}
+								}
+							}
+						}
+					}
+					add_core = SCA
+				}
+				all_core = {
+					limit = { THIS = { has_country_flag = scandinavian_realm } }
+					add_core = THIS
+				}
+				# Overlord gets their cores
+				any_owned = {
+					limit = {
+						OR = {
+							is_core = THIS
+							AND = {
+								THIS = { is_culture_group = germanic }
+								OR = {
+									is_core = GER
+									is_core = GCF
+								}
+							}
+						}
+					}
+					secede_province = THIS
+				}
+			}
+			# Spherelings and vassals give Scandinavia its Latvian cores
+			any_country = {
+				limit = {
+					OR = {
+						AND = {
+							in_sphere = THIS
+							is_vassal = no
+						}
+						vassal_of = THIS
+					}
+					NOT = { has_country_flag = scandinavian_realm }
+					war = no
+					ai = yes
+					any_owned_province = {
+						is_core = LAT
+						OR = {
+							is_core = SCA
+							AND = {
+								THIS = { has_country_flag = scandinavian_realm }
+								is_core = THIS
+							}
+						}
+					}
+				}
+				country_event = 72664
+			}
+			random_country = {
+				limit = {
+					has_country_flag = scandinavian_realm
+					OR = {
+						tag = THIS
+						vassal_of = THIS
+					}
+				}
+				set_country_flag = scandinavia_united_with_latvia
+				add_accepted_culture = latvian
+				inherit = LAT
+			}
+		}
+
+		ai_will_do = { factor = 1 }
+	}
+
+	#Description: Gives the CB on the Saint Petersburg region (close_the_baltic_cb), Russia's last Baltic coast once Scandinavia has Finland, Estonia and Latvia.
+	crush_the_russians = {
+		picture = finland_gulf
+		potential = {
+			OR = {
+				tag = SCA
+				has_country_flag = scandinavian_realm
+			}
+			NOT = { has_country_flag = crush_the_russians }
+			NOT = { owns = 994 }
+		}
+
+		allow = {
+			war = no
+			is_disarmed = no
+			is_greater_power = yes
+			accepted_culture = finnish
+			accepted_culture = estonian
+			accepted_culture = latvian
+			# The owner of Saint Petersburg dislikes us and is not an ally
+			994 = {
+				owner = {
+					NOT = { relation = { who = THIS value = -50 } }
+					NOT = { alliance_with = THIS }
+				}
+			}
+			# Finland
+			owns = 345 # Turku
+			owns = 343 # Helsinki
+			owns = 339 # Viipuri
+			# Estonia
+			owns = 350 # Narva
+			owns = 349 # Reval
+			owns = 353 # Kuressaare
+			# Latvia
+			owns = 354 # Riga
+			owns = 358 # Ventspils
+			owns = 359 # Liepaja
+			owns = 3398 # Palanga
+		}
+
+		effect = {
+			prestige = 10
+			badboy = 5
+			set_country_flag = crush_the_russians
+			994 = {
+				owner = {
+					relation = {
+						who = THIS
+						value = -200
+					}
+				}
+			}
+		}
+
+		ai_will_do = {
+			factor = 1
+			modifier = {
+				factor = 0
+				badboy = 0.6
+			}
+		}
+	}
+
 ## Other ##
 
 	embrace_nordism = {
 		picture = form_scandinavia
 		potential = {
-			tag = SCA
+			has_country_flag = scandinavian_realm
 			OR = {
 				AND = {
 					NOT = { accepted_culture = finnish }
@@ -1317,7 +1731,7 @@ political_decisions = {
 
 			random_owned = {
 				limit = { is_core = FIN }
-				FIN = { all_core = { add_core = SCA } }
+				FIN = { all_core = { add_core = THIS } }
 			}
 
 			random_owned = {
@@ -1327,7 +1741,7 @@ political_decisions = {
 				}
 				owner = {
 					add_accepted_culture = icelandic
-					DEN_251 = { add_core = SCA }
+					DEN_251 = { add_core = THIS }
 					any_pop = {
 						limit = { has_pop_culture = icelandic }
 						militancy = -1
@@ -1343,7 +1757,7 @@ political_decisions = {
 								in_sphere = THIS
 							}
 						}
-						annex_to = SCA
+						annex_to = THIS
 					}
 				}
 			}
@@ -1356,7 +1770,7 @@ political_decisions = {
 	move_capital_to_gothenburg = {
 		picture = declare_republic_of_neuchatel
 		potential = {
-			tag = SCA
+			has_country_flag = scandinavian_realm
 			owns = 329 # Gothenburg
 			NOT = { capital = 329 }
 		}
@@ -1376,7 +1790,7 @@ political_decisions = {
 		potential = {
 			is_greater_power = yes
 			OR = {
-				tag = SCA
+				has_country_flag = scandinavian_realm
 				tag = NOR
 				tag = DEN
 			}
